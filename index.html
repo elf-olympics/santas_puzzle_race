@@ -56,8 +56,33 @@
   .gate{max-width:420px;margin:30px auto;text-align:center;}
   .gate .tree{font-size:54px;animation:bob 2.4s ease-in-out infinite;} @keyframes bob{50%{transform:translateY(-6px) rotate(3deg);}}
   .gate label{display:block;text-align:left;font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin:12px 0 6px;}
+  /* landing */
+  #landing{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:hidden;
+    background:linear-gradient(160deg,#08170f,#14361f 38%,#45101b 100%);background-size:220% 220%;animation:aurora 14s ease-in-out infinite;transition:opacity .8s,transform .8s;}
+  #landing.out{opacity:0;transform:scale(1.08);pointer-events:none;}
+  @keyframes aurora{50%{background-position:100% 100%;}}
+  .stars{position:absolute;inset:0;pointer-events:none;} .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 2.6s ease-in-out infinite;}
+  @keyframes tw{50%{opacity:.15;transform:scale(.55);}}
+  .lights{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around;padding:0 8px;pointer-events:none;border-top:3px solid #0b0f0c;}
+  .lights b{display:block;width:13px;height:19px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--c);box-shadow:0 0 14px 3px var(--c);animation:glow 1.6s ease-in-out infinite;}
+  @keyframes glow{50%{opacity:.3;box-shadow:0 0 3px 0 var(--c);}}
+  .sleigh{position:absolute;top:19%;left:0;font-size:36px;white-space:nowrap;animation:fly 17s linear infinite;pointer-events:none;}
+  @keyframes fly{from{transform:translateX(-35vw);}50%{transform:translateX(45vw) translateY(-20px);}to{transform:translateX(135vw);}}
+  .lkick{font-family:var(--mono);letter-spacing:.35em;font-size:12px;color:var(--gold);text-transform:uppercase;position:relative;}
+  .ltitle{font-family:var(--display);font-size:clamp(38px,9vw,74px);line-height:1.05;margin:8px 0;position:relative;background:linear-gradient(90deg,#ff6b70,#f2c14e,#6fd08c,#ff6b70);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 5s linear infinite;}
+  @keyframes shimmer{to{background-position:250% 0;}}
+  .lsub{color:#cfe3d4;font-size:16px;max-width:460px;position:relative;margin:0 auto;}
+  .ltree{width:112px;height:140px;margin:6px auto 0;position:relative;animation:bob 3s ease-in-out infinite;}
+  .ltree .bl{animation:glow 1.3s ease-in-out infinite;}
+  .ldays{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0 20px;position:relative;}
+  .dcard{background:rgba(255,255,255,.07);border:1px solid rgba(242,193,78,.45);border-radius:12px;padding:9px 6px;width:92px;animation:rise .7s both;}
+  .dcard .e{font-size:28px;display:block;animation:bob 2.4s ease-in-out infinite;} .dcard .d{font-family:var(--mono);font-size:10.5px;color:var(--gold);letter-spacing:.08em;} .dcard .n{font-size:11.5px;color:#cfe3d4;margin-top:2px;}
+  .enter{position:relative;border:none;cursor:pointer;font-family:var(--display);font-size:22px;font-weight:700;color:#1a1206;padding:16px 38px;border-radius:999px;background:linear-gradient(135deg,#ffd873,#f2c14e 50%,#e59a2d);box-shadow:0 0 0 0 rgba(242,193,78,.65);animation:pulse 1.8s ease-out infinite;}
+  .enter:focus-visible{outline:3px solid #fff;outline-offset:4px;}
+  @keyframes pulse{70%{box-shadow:0 0 0 22px rgba(242,193,78,0);}100%{box-shadow:0 0 0 0 rgba(242,193,78,0);}}
+  .lfoot{margin-top:14px;font-size:12.5px;color:#9fc0aa;position:relative;}
   /* overlays */
-  #fx{position:fixed;inset:0;pointer-events:none;z-index:70;}
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:90;}
   .ov{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,14,9,.88);text-align:center;}
   .ov.show{display:flex;}
   .ov .box{max-width:460px;width:100%;animation:rise .7s cubic-bezier(.2,1.2,.3,1) both;}
@@ -118,6 +143,8 @@
 </style>
 </head>
 <body>
+<script src="config.js"></script>
+<div id="landing"></div>
 <div class="snow" id="snow" aria-hidden="true"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="ov" id="ov" role="dialog" aria-modal="true"></div>
@@ -142,13 +169,10 @@
 </div>
 
 <script>
-/* ============================================================
-   SETUP: paste your two Supabase values here (see README.md).
-   The key is the 'Publishable key' (sb_publishable_...) or the legacy 'anon' key.
-   Leave them empty to run in PREVIEW mode (nothing is shared).
-   ============================================================ */
-const SUPABASE_URL = 'https://lewheawowzhccngxvnal.supabase.co/rest/v1/';
-const SUPABASE_ANON_KEY = 'sb_publishable_Dw5D9VnYFmmbKfO9_yLUcw_dAw_pR2B';
+/* Your Supabase values live in a separate file, config.js (see README).
+   With no config.js the page runs in PREVIEW mode (nothing is shared). */
+const SUPABASE_URL = (window.SPR_CONFIG && window.SPR_CONFIG.url) || '';
+const SUPABASE_ANON_KEY = (window.SPR_CONFIG && window.SPR_CONFIG.key) || '';
 
 /* ================= config ================= */
 const DAYS = [
@@ -197,17 +221,19 @@ const FX = (function(){
 /* ================= data layer ================= */
 function makeMock(){
   const seed = window.__SEED || {}; const S = { roster:(seed.roster||DEFAULT_NAMES).slice(), pins:{}, runs:(seed.runs||[]).map(r=>({...r})), awards:(seed.awards||[]).map(a=>({...a})) };
-  const login = (n,p)=>{ if (!/^[0-9]{4}$/.test(p)) throw new Error('PIN must be 4 digits'); if (!S.roster.includes(n)) throw new Error('Name not on the team list'); if (!S.pins[n]) S.pins[n]=p; else if (S.pins[n]!==p) throw new Error('Wrong PIN for this name'); return true; };
+  const login = (n,p)=>{ if (!/^[0-9]{4}$/.test(p)) throw new Error('PIN must be 4 digits'); let nm=String(n||'').trim().replace(/\s+/g,' '); if (nm.length<2||nm.length>40) throw new Error('Enter your name (2 to 40 characters)');
+    const ex=S.roster.find(x=>x.toLowerCase()===nm.toLowerCase()); if (ex) nm=ex; else S.roster.push(nm);
+    if (!S.pins[nm]) S.pins[nm]=p; else if (S.pins[nm]!==p) throw new Error('Wrong PIN for this name'); return nm; };
   const dd = k => (DAYS.find(d=>d.key===k)||{}).date;
   return {
     async roster(){ return S.roster.slice(); },
     async runs(){ return S.runs.map(r=>({...r})); },
     async awards(){ return S.awards.map(a=>({...a})); },
     async login(n,p){ return login(n,p); },
-    async startRun(n,p,day){ login(n,p); let r=S.runs.find(x=>x.player===n&&x.day===day);
+    async startRun(n,p,day){ n=login(n,p); let r=S.runs.find(x=>x.player===n&&x.day===day);
       if (!r){ if (dd(day)!==todayStr() && !window.__ANYDAY) throw new Error('This game is not open today'); r={player:n,day,started_ms:Date.now(),finished_at:null,secs:null}; S.runs.push(r); }
       return {finished:!!r.finished_at, secs:r.secs, elapsed:Math.floor((Date.now()-r.started_ms)/1000)}; },
-    async finishRun(n,p,day,pen,detail){ login(n,p); const r=S.runs.find(x=>x.player===n&&x.day===day); if(!r) throw new Error('Start the game first'); if(!r.finished_at){ r.finished_at=new Date().toISOString(); r.secs=Math.floor((Date.now()-r.started_ms)/1000)+Math.max(0,Math.min(pen||0,600)); r.detail=detail; } return r.secs; },
+    async finishRun(n,p,day,pen,detail){ n=login(n,p); const r=S.runs.find(x=>x.player===n&&x.day===day); if(!r) throw new Error('Start the game first'); if(!r.finished_at){ r.finished_at=new Date().toISOString(); r.secs=Math.floor((Date.now()-r.started_ms)/1000)+Math.max(0,Math.min(pen||0,600)); r.detail=detail; } return r.secs; },
     async setAward(pass,player,note,live,extra){ if (pass!=='host') throw new Error('Wrong host passcode'); let a=S.awards.find(x=>x.player===player); if(!a){ a={player}; S.awards.push(a); } Object.assign(a,{note,live,extra}); },
     async setRoster(pass,names){ if (pass!=='host') throw new Error('Wrong host passcode'); names.forEach(n=>{ if(!S.roster.includes(n)) S.roster.push(n); }); },
     async resetPin(pass,name){ if (pass!=='host') throw new Error('Wrong host passcode'); delete S.pins[name]; } };
@@ -239,7 +265,7 @@ const loadLogin = () => { try{ return JSON.parse(localStorage.getItem(SKEY)||'nu
 const clearLogin = () => { try{ localStorage.removeItem(SKEY); }catch(e){} };
 
 async function refresh(){
-  try { const [runs,awards]=await Promise.all([API.runs(),API.awards()]); RUNS=runs; SCORES={}; AWARDS={};
+  try { const [runs,awards,ros]=await Promise.all([API.runs(),API.awards(),API.roster()]); ROSTER=ros; RUNS=runs; SCORES={}; AWARDS={};
     runs.forEach(r=>{ if(!r.finished_at) return; (SCORES[r.player]=SCORES[r.player]||{days:{}}).days[r.day]={secs:r.secs,finishedAt:String(r.finished_at)}; });
     awards.forEach(a=>AWARDS[a.player]=a); errMsg=''; } catch(e){ errMsg=e.message; }
   render();
@@ -264,15 +290,15 @@ const dayState = d => d.date===todayStr()?'today':(d.date>todayStr()?'future':'p
 
 /* ================= login gate ================= */
 function showGate(msg){
-  $('app').style.display='none'; const w=$('gateWrap'); w.innerHTML=''; const c=el('div','card gate'); c.appendChild(el('div','tree','\ud83c\udf84')); c.appendChild(el('h3',null,'Who are you?'));
-  c.appendChild(el('div','dim','Pick your name and a 4-digit PIN. First time? Any PIN works. It becomes yours, so remember it.'));
-  const l1=el('label',null,'Your name'); const sel=el('select'); sel.id='gName'; const o0=el('option',null,'Choose your name\u2026'); o0.value=''; sel.appendChild(o0); (ROSTER.length?ROSTER:DEFAULT_NAMES).slice().sort().forEach(n=>{ const o=el('option',null,n); o.value=n; sel.appendChild(o); });
+  $('app').style.display='none'; const w=$('gateWrap'); w.innerHTML=''; const c=el('div','card gate'); c.appendChild(el('div','tree','\uD83C\uDF84')); c.appendChild(el('h3',null,'Who are you?'));
+  c.appendChild(el('div','dim','Type your full name (pick it from the list if it shows up) and choose a 4-digit PIN. First time? Any PIN works. It becomes yours, so remember it.'));
+  const l1=el('label',null,'Your full name'); const nm=el('input'); nm.type='text'; nm.id='gName'; nm.maxLength=40; nm.autocomplete='off'; nm.placeholder='e.g. Priya Raman'; nm.setAttribute('list','nameList'); const dl=el('datalist'); dl.id='nameList'; ROSTER.slice().sort().forEach(n=>{ const o=el('option'); o.value=n; dl.appendChild(o); });
   const l2=el('label',null,'4-digit PIN'); const pin=el('input'); pin.type='password'; pin.id='gPin'; pin.inputMode='numeric'; pin.maxLength=4; pin.autocomplete='off';
   const b=el('button','btn big','Enter the workshop'); b.style.marginTop='16px'; const m=el('div','msg err',msg||''); m.id='gMsg';
-  const go=async()=>{ m.textContent=''; if(!sel.value||!/^[0-9]{4}$/.test(pin.value)){ m.textContent='Choose your name and enter 4 digits.'; return; } b.disabled=true;
-    try{ await API.login(sel.value,pin.value); ME={name:sel.value,pin:pin.value}; saveLogin(); enterApp(); } catch(e){ m.textContent=e.message; b.disabled=false; } };
-  b.onclick=go; pin.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
-  [l1,sel,l2,pin,b,m].forEach(x=>c.appendChild(x)); const dm=el('button','btn ghost','Just try the games (no score)'); dm.style.marginTop='12px'; dm.onclick=()=>{ demo=true; ME={name:'Guest',pin:''}; enterApp(); }; c.appendChild(dm);
+  const go=async()=>{ m.textContent=''; if(nm.value.trim().length<2||!/^[0-9]{4}$/.test(pin.value)){ m.textContent='Enter your name and 4 digits.'; return; } b.disabled=true;
+    try{ const real=await API.login(nm.value,pin.value); ME={name:real,pin:pin.value}; saveLogin(); enterApp(); } catch(e){ m.textContent=e.message; b.disabled=false; } };
+  b.onclick=go; pin.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); }); nm.addEventListener('keydown',e=>{ if(e.key==='Enter') pin.focus(); });
+  [l1,nm,dl,l2,pin,b,m].forEach(x=>c.appendChild(x)); const dm=el('button','btn ghost','Just try the games (no score)'); dm.style.marginTop='12px'; dm.onclick=()=>{ demo=true; ME={name:'Guest',pin:''}; enterApp(); }; c.appendChild(dm);
   if(!LIVE) c.appendChild(el('div','dim','Preview mode: scores are not shared yet.')).style.marginTop='10px'; w.appendChild(c);
 }
 function enterApp(){ $('gateWrap').innerHTML=''; $('app').style.display=''; if (location.hash==='#host') $('hostTab').style.display=''; splashDone=false; refresh(); if(!window.__poll) window.__poll=setInterval(()=>{ if($('todayBody').dataset.live!=='1' && !$('ov').classList.contains('show')) refresh(); },20000); }
@@ -467,7 +493,7 @@ function renderRules(){ const p=$('p-rules'); if(p.dataset.built) return; p.data
    'Points: '+PTS.done+' per finished day \u00b7 time bonus +'+PTS.rank[0]+' / +'+PTS.rank[1]+' / +'+PTS.rank[2]+' for 1st / 2nd / 3rd \u00b7 +'+PTS.streak+' for each consecutive day after the first \u00b7 +'+PTS.perfect+' for a perfect week.',
    'The host adds +'+PTS.note+' for sending your Secret Santa note and +'+PTS.live+' for joining the live finale.',
    'The top 3 on the Nice List get a real gift. Anyone with zero coins lands on the Naughty List.',
-   'Forgot your PIN? Ask the host to reset it.'].forEach(t=>{ const d=el('div','dim','\u2022 '+t); d.style.padding='3px 0'; r.appendChild(d); }); p.appendChild(r); }
+   'Forgot your PIN? Ask the host to reset it.','Use your full name so the leaderboard shows who you are.'].forEach(t=>{ const d=el('div','dim','\u2022 '+t); d.style.padding='3px 0'; r.appendChild(d); }); p.appendChild(r); }
 
 /* ================= host ================= */
 let hostBuilt=false;
@@ -475,7 +501,7 @@ function renderHost(){
   const p=$('p-host'); if(!hostBuilt){ hostBuilt=true; p.innerHTML='';
     p.appendChild(el('div','warn','Host only. Everything here needs the host passcode you set in the database.'));
     const c0=el('div','card'); c0.appendChild(el('div','lbl','Host passcode')); const hp=el('input'); hp.type='password'; hp.id='hostPass'; hp.autocomplete='off'; hp.oninput=()=>{ HOSTPASS=hp.value; }; c0.appendChild(hp); p.appendChild(c0);
-    const c1=el('div','card'); c1.appendChild(el('div','lbl','Roster (one full name per line; adds new names)')); const ta=el('textarea'); ta.id='rosterTa'; ta.rows=8; c1.appendChild(ta);
+    const c1=el('div','card'); c1.appendChild(el('div','lbl','Names to pre-add (optional, one per line). Players can also just type their own name.')); const ta=el('textarea'); ta.id='rosterTa'; ta.rows=8; c1.appendChild(ta);
     const sb=el('button','btn','Add names'); sb.style.marginTop='10px'; const sm=el('div','msg'); sm.id='rosterMsg'; sb.onclick=async()=>{ const names=ta.value.split('\n').map(x=>x.trim()).filter(Boolean); try{ await API.setRoster(HOSTPASS,names); sm.className='msg'; sm.textContent='Saved '+names.length+' names.'; ROSTER=await API.roster(); renderHost(); }catch(e){ sm.className='msg err'; sm.textContent=e.message; } }; c1.appendChild(sb); c1.appendChild(sm); p.appendChild(c1);
     const c2=el('div','card'); c2.appendChild(el('div','lbl','Host bonuses')); c2.appendChild(el('div','dim','Tick when someone sent their Secret Santa note (+'+PTS.note+') or joined the live finale (+'+PTS.live+'). Extra adds free points.')); const aw=el('div'); aw.id='awardList'; aw.style.marginTop='10px'; c2.appendChild(aw); const am=el('div','msg'); am.id='awardMsg'; c2.appendChild(am); p.appendChild(c2);
     const c3=el('div','card'); c3.appendChild(el('div','lbl','Forgot PIN')); const rs=el('select'); rs.id='pinSel'; c3.appendChild(rs); const rb=el('button','btn','Reset this person\'s PIN'); rb.style.marginTop='10px'; const rm=el('div','msg'); rb.onclick=async()=>{ try{ await API.resetPin(HOSTPASS,rs.value); rm.className='msg'; rm.textContent='Reset. They choose a new PIN next login.'; }catch(e){ rm.className='msg err'; rm.textContent=e.message; } }; c3.appendChild(rb); c3.appendChild(rm); p.appendChild(c3);
@@ -504,12 +530,26 @@ function reveal(kind){
 /* ================= boot ================= */
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active')); b.classList.add('active'); $('p-'+b.dataset.p).classList.add('active'); if(b.dataset.p==='board') renderBoard(); if(b.dataset.p==='host') renderHost(); }));
 addEventListener('hashchange',()=>{ if(location.hash==='#host'){ $('hostTab').style.display=''; } });
+/* ---------- landing ---------- */
+function buildLanding(){
+  const L=$('landing'); const COLS=['#e5484d','#6fd08c','#f2c14e','#4aa8ff','#ff8a5c','#d77bff']; let h='<div class="stars" aria-hidden="true">';
+  for(let i=0;i<70;i++) h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;top:'+(Math.random()*100).toFixed(1)+'%;animation-delay:-'+(Math.random()*3).toFixed(1)+'s"></i>'; h+='</div><div class="lights" aria-hidden="true">';
+  for(let i=0;i<22;i++) h+='<b style="--c:'+COLS[i%COLS.length]+';animation-delay:-'+((i%5)*0.35).toFixed(2)+'s;margin-top:'+(i%2?6:0)+'px"></b>'; h+='</div><div class="sleigh" aria-hidden="true">\uD83E\uDD8C\uD83E\uDD8C\uD83E\uDD8C\uD83D\uDEF7</div>';
+  h+='<div class="lkick">Virtual Coffee Connect</div><h1 class="ltitle">Santa\'s Puzzle Race</h1><p class="lsub">Five games. Five minutes a day. Collect Santa\'s Coins and land on the Nice List.</p>';
+  h+='<svg class="ltree" viewBox="0 0 120 150" aria-hidden="true"><polygon points="60,8 74,36 46,36" fill="#2e8b4f"/><polygon points="60,28 90,72 30,72" fill="#27783f"/><polygon points="60,58 104,112 16,112" fill="#1f6a35"/><rect x="52" y="112" width="16" height="22" fill="#6b4423"/><polygon points="60,0 63,8 72,8 65,13 68,22 60,16 52,22 55,13 48,8 57,8" fill="#f2c14e"/>';
+  [[60,40,'#e5484d'],[48,62,'#f2c14e'],[72,66,'#4aa8ff'],[36,90,'#f2c14e'],[62,92,'#e5484d'],[86,96,'#d77bff'],[28,108,'#4aa8ff'],[92,108,'#f2c14e']].forEach((b,i)=>{ h+='<circle class="bl" cx="'+b[0]+'" cy="'+b[1]+'" r="4" fill="'+b[2]+'" style="animation-delay:-'+(i*0.27).toFixed(2)+'s"/>'; }); h+='</svg>';
+  h+='<div class="ldays">'; DAYS.forEach((d,i)=>{ h+='<div class="dcard" style="animation-delay:'+(0.15*i+0.2).toFixed(2)+'s"><span class="e" style="animation-delay:-'+(i*0.4).toFixed(1)+'s">'+d.icon+'</span><div class="d">DAY '+(i+1)+' \u00B7 '+niceDate(d.date).toUpperCase()+'</div><div class="n">'+d.title+'</div></div>'; }); h+='</div>';
+  h+='<button class="enter" id="enterBtn">\uD83C\uDF84 Click to enter</button><div class="lfoot">Top 3 on the Nice List win a real gift \uD83C\uDF81</div>';
+  L.innerHTML=h;
+  return new Promise(res=>{ $('enterBtn').onclick=()=>{ FX.show(2800,true); L.classList.add('out'); setTimeout(()=>{ L.remove(); },900); res(); }; });
+}
 (async function boot(){
-  try{ ROSTER=await API.roster(); }catch(e){ ROSTER=DEFAULT_NAMES.slice(); }
-  if(!ROSTER.length) ROSTER=DEFAULT_NAMES.slice();
-  const saved=loadLogin();
+  const entered=buildLanding(); $('enterBtn').focus();
+  try{ ROSTER=await API.roster(); }catch(e){ ROSTER=[]; }
+  if(!ROSTER.length && !LIVE) ROSTER=DEFAULT_NAMES.slice();
+  const saved=loadLogin(); await entered;
   if(demo){ ME={name:'Guest',pin:''}; enterApp(); return; }
-  if(saved){ try{ await API.login(saved.name,saved.pin); ME=saved; enterApp(); return; }catch(e){ clearLogin(); showGate(e.message); return; } }
+  if(saved){ try{ const real=await API.login(saved.name,saved.pin); ME={name:real,pin:saved.pin}; enterApp(); return; }catch(e){ clearLogin(); showGate(e.message); return; } }
   showGate();
 })();
 </script>

@@ -122,6 +122,17 @@
   .skip{position:absolute;right:14px;bottom:14px;z-index:5;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);color:#cfe3d4;font-family:var(--mono);font-size:12px;padding:8px 12px;border-radius:999px;cursor:pointer;}
   .skip:hover,.skip:focus-visible{color:#fff;border-color:var(--gold);outline:none;}
   @media (prefers-reduced-motion:reduce){#sleighG{display:none;} #dropSanta{opacity:1;}}
+  .gamebar{position:sticky;top:0;z-index:20;background:var(--panel);padding:8px 0;margin-top:-8px;border-bottom:1px solid var(--line);} .clock.low{color:var(--red);} .spotbox{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--line);cursor:crosshair;touch-action:manipulation;} .spotbox img{display:block;width:100%;user-select:none;-webkit-user-drag:none;}
+  .dots{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;} .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);} .dot.on{background:var(--green);border-color:var(--green);}
+  .eggcard{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-color:rgba(242,193,78,.5);background:linear-gradient(135deg,var(--panel),#2a1c1f);}
+  .eggsvg{flex:0 0 150px;} .eggs{width:150px;height:auto;display:block;overflow:visible;} .eggtxt{flex:1 1 220px;} .eggline{font-family:var(--display);font-size:19px;line-height:1.4;color:var(--text);}
+  .sip{transform-origin:126px 128px;animation:sipA 5s ease-in-out infinite;} .mug{transform-origin:155px 143px;animation:mugA 5s ease-in-out infinite;}
+  @keyframes sipA{0%,14%{transform:rotate(0);}38%,62%{transform:rotate(-153deg);}86%,100%{transform:rotate(0);}} @keyframes mugA{0%,14%{transform:rotate(0);}38%,62%{transform:rotate(125deg);}86%,100%{transform:rotate(0);}}
+  .liq{transform-box:fill-box;transform-origin:50% 100%;animation:liqA 5s ease-in-out infinite;} @keyframes liqA{0%,40%{transform:scaleY(1);}62%,90%{transform:scaleY(.3);}100%{transform:scaleY(1);}}
+  .eggm{opacity:0;animation:eggmA 5s linear infinite;} @keyframes eggmA{0%,52%{opacity:0;}66%,92%{opacity:1;}100%{opacity:0;}}
+  .eye{transform-box:fill-box;transform-origin:center;animation:blinkA 5s ease-in-out infinite;} @keyframes blinkA{0%,36%,66%,100%{transform:scaleY(1);}42%,60%{transform:scaleY(.12);}}
+  .ahh{opacity:0;transform-box:fill-box;transform-origin:center;animation:ahhA 5s ease-out infinite;} @keyframes ahhA{0%,64%{opacity:0;transform:scale(.5);}72%,90%{opacity:1;transform:scale(1);}98%,100%{opacity:0;}}
+  #p-board.hid>:not(#boardLock){display:none!important;}
   /* overlays */
   #fx{position:fixed;inset:0;pointer-events:none;z-index:90;}
   .ov{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,14,9,.88);text-align:center;}
@@ -139,7 +150,7 @@
   .himg{position:relative;flex:2 1 360px;border-radius:8px;overflow:hidden;border:1px solid var(--line);cursor:crosshair;touch-action:manipulation;}
   .himg img{display:block;width:100%;user-select:none;-webkit-user-drag:none;}
   .ring{position:absolute;border:3px solid var(--green);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 2px rgba(0,0,0,.4);}
-  .miss{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;color:var(--red);font-weight:900;font-size:22px;text-align:center;pointer-events:none;animation:fade 1s forwards;}
+  .tapx{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;color:var(--red);font-weight:900;font-size:22px;text-align:center;pointer-events:none;animation:fade 1s forwards;}
   @keyframes fade{to{opacity:0;transform:scale(1.6);}}
   .olist{flex:1 1 180px;list-style:none;margin:0;padding:0;}
   .olist li{padding:9px 10px;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:8px;align-items:center;}
@@ -202,7 +213,7 @@
       <button class="tab" data-p="host" id="hostTab" style="display:none">&#x1F385; Host</button>
     </div>
     <div class="panel active" id="p-today"><div id="chips" class="chips"></div><div id="todayBody"></div></div>
-    <div class="panel" id="p-board"><div class="card"><div class="lbl">Overall leaderboard</div><div class="dim" id="boardNote"></div><div class="scroll"><table id="boardTbl"></table></div></div>
+    <div class="panel" id="p-board"><div id="boardLock"></div><div id="eggSlot"></div><div class="card"><div class="lbl">Overall leaderboard</div><div class="dim" id="boardNote"></div><div class="scroll"><table id="boardTbl"></table></div></div>
       <div class="card"><div class="lbl">Fastest times by day</div><div id="dayBoards"></div></div></div>
     <div class="panel" id="p-rules"></div>
     <div class="panel" id="p-host"></div>
@@ -216,21 +227,24 @@ const SUPABASE_URL = (window.SPR_CONFIG && window.SPR_CONFIG.url) || '';
 const SUPABASE_ANON_KEY = (window.SPR_CONFIG && window.SPR_CONFIG.key) || '';
 
 /* ================= config ================= */
+const SPOT_SECONDS = window.__SPOT || 45;
 const DAYS = [
-  {key:'hunt',  date:'2026-12-16', title:'Scavenger Hunt',       icon:'\ud83d\udd0d', blurb:'Spot every hidden object in the picture, as fast as you can.'},
+  {key:'hunt',  date:'2026-12-16', title:'Spot the Difference',  icon:'\ud83d\udc40', blurb:'Find all 10 differences between the two pictures. You get '+SPOT_SECONDS+' seconds.', limit:SPOT_SECONDS, openAt:Date.parse('2026-12-16T18:00:00+05:30')},
   {key:'cross', date:'2026-12-17', title:'Christmas Crossword',  icon:'\u270f\ufe0f', blurb:'Fill in every square of the crossword.'},
   {key:'jig',   date:'2026-12-18', title:'Jigsaw',               icon:'\ud83e\udde9', blurb:'Rebuild the shuffled Christmas picture.'},
   {key:'ws',    date:'2026-12-21', title:'New Year Word Search', icon:'\ud83c\udf86', blurb:'Find all nine New Year words in the grid.'},
   {key:'match', date:'2026-12-22', title:"Santa's Match-Up",     icon:'\ud83c\udccf', blurb:'Match all ten pairs of Christmas cards.'}];
-const PTS = { done:1, rank:[3,2,1], streak:1, perfect:5, note:5, live:2, wrongTapSecs:3 };
+DAYS.forEach(d=>{ if(!d.openAt) d.openAt=Date.parse(d.date+'T18:00:00+05:30'); const n=new Date(Date.parse(d.date+'T12:00:00Z')+86400000).toISOString().slice(0,10); d.closeAt=Date.parse(n+'T12:00:00+05:30'); });
+const BOARD_HIDE_FROM = Date.parse('2026-12-22T00:00:00+05:30'), BOARD_REVEAL = Date.parse('2026-12-23T12:00:00+05:30');
+const PTS = { done:1, rank:[3,2,1], streak:1, perfect:5, note:5, live:2, wrongTapSecs:3, missSecs:10 };
 const DEFAULT_NAMES = ["Chandramohan Elumalai", "Dhanasurya Kavitha", "DheepanRaj Saravanan", "Divya Rajakumar", "Jayantkumar Kamble", "Logesh Kamalakannan", "Lokesh Thambapuri", "Magesh Subramaniyan", "Maria Peter", "Mohamed Fashyeem", "Prabhavathy Rajendran", "Prathmesh Hinge", "Prijesh Jayaprakash", "Rajesh Subburam", "Saibala Sundarajan", "Saichaitanya Matcha", "Saikrishna Tallam", "Saranya Padmanaban", "Shanthi Karuppaiah", "Sivakumar Murugesan", "Sreevani Batturi", "Stavan Aglawe", "Suresh Sundarrajan", "Vasavi Annepu", "Aiswarya Sampathkumar", "Ramanathan Sivakumar", "Sneha Priya", "Venkateshwaran Moorthy", "Vijayachithra Vijayabalan", "Harshini Manickavelan", "Megala Thiyagarajan", "Raga Tiruveedhula", "Sreenath Narayanan", "Vasanth Ravichanderan", "Deepthi Pothuraju", "Pavan Motamarri"];
-const HUNT = {"placeholder": true, "img": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20480%20360%22%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230b1b3f%22/%3E%3Cstop%20offset%3D%22.7%22%20stop-color%3D%22%232b4a7d%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234b6a9b%22/%3E%3C/linearGradient%3E%0A%3CradialGradient%20id%3D%22moon%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fffbe6%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f2e6b8%22/%3E%3C/radialGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%22480%22%20height%3D%22360%22%20fill%3D%22url%28%23sky%29%22/%3E%0A%3Cg%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2230%22%20r%3D%221.8%22/%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2260%22%20r%3D%221.5%22/%3E%3Ccircle%20cx%3D%22210%22%20cy%3D%2222%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2250%22%20r%3D%221.6%22/%3E%3Ccircle%20cx%3D%22390%22%20cy%3D%2228%22%20r%3D%221.8%22/%3E%3Ccircle%20cx%3D%22450%22%20cy%3D%2290%22%20r%3D%221.5%22/%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%22110%22%20r%3D%221.4%22/%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22110%22%20r%3D%221.5%22/%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%2295%22%20r%3D%221.2%22/%3E%3C/g%3E%0A%3Ccircle%20cx%3D%22400%22%20cy%3D%2270%22%20r%3D%2230%22%20fill%3D%22url%28%23moon%29%22/%3E%3Ccircle%20cx%3D%22412%22%20cy%3D%2262%22%20r%3D%2226%22%20fill%3D%22%232b4a7d%22%20opacity%3D%22.25%22/%3E%0A%3Cpath%20d%3D%22M0%20270%20Q90%20220%20190%20262%20T380%20250%20T480%20262%20V360%20H0Z%22%20fill%3D%22%23dfe9f5%22/%3E%0A%3Cpath%20d%3D%22M0%20300%20Q120%20270%20240%20300%20T480%20295%20V360%20H0Z%22%20fill%3D%22%23f4f8fd%22/%3E%0A%3Cg%3E%3Crect%20x%3D%22108%22%20y%3D%22262%22%20width%3D%2222%22%20height%3D%2240%22%20fill%3D%22%236b3f1d%22/%3E%0A%3Cpolygon%20points%3D%22119%2C120%2060%2C200%20178%2C200%22%20fill%3D%22%231f7a3a%22/%3E%3Cpolygon%20points%3D%22119%2C160%2050%2C238%20188%2C238%22%20fill%3D%22%2326903f%22/%3E%3Cpolygon%20points%3D%22119%2C205%2038%2C282%20200%2C282%22%20fill%3D%22%232fa84b%22/%3E%0A%3Cpolygon%20points%3D%22119%2C98%20125%2C114%20142%2C114%20128%2C124%20133%2C140%20119%2C130%20105%2C140%20110%2C124%2096%2C114%20113%2C114%22%20fill%3D%22%23ffd54a%22/%3E%0A%3Ccircle%20cx%3D%22100%22%20cy%3D%22190%22%20r%3D%226%22%20fill%3D%22%23e5484d%22/%3E%3Ccircle%20cx%3D%22140%22%20cy%3D%22176%22%20r%3D%226%22%20fill%3D%22%23f2c14e%22/%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%22236%22%20r%3D%227%22%20fill%3D%22%234aa3ff%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22232%22%20r%3D%227%22%20fill%3D%22%23e5484d%22/%3E%3Ccircle%20cx%3D%22118%22%20cy%3D%22262%22%20r%3D%227%22%20fill%3D%22%23f2c14e%22/%3E%3Ccircle%20cx%3D%22108%22%20cy%3D%22150%22%20r%3D%225%22%20fill%3D%22%234aa3ff%22/%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%22142%22%20r%3D%225%22%20fill%3D%22%23e5484d%22/%3E%0A%3Cpath%20d%3D%22M80%20205%20Q119%20225%20158%20200%22%20stroke%3D%22%23ffe08a%22%20stroke-width%3D%223%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M62%20262%20Q119%20290%20176%20262%22%20stroke%3D%22%23ffe08a%22%20stroke-width%3D%223%22%20fill%3D%22none%22/%3E%3C/g%3E%0A%3Cg%3E%3Crect%20x%3D%22205%22%20y%3D%22290%22%20width%3D%2244%22%20height%3D%2234%22%20fill%3D%22%23e5484d%22/%3E%3Crect%20x%3D%22224%22%20y%3D%22290%22%20width%3D%226%22%20height%3D%2234%22%20fill%3D%22%23ffe08a%22/%3E%3Crect%20x%3D%22205%22%20y%3D%22304%22%20width%3D%2244%22%20height%3D%226%22%20fill%3D%22%23ffe08a%22/%3E%3Cpath%20d%3D%22M227%20290%20q-12%20-18%20-4%20-16%20q8%202%204%2016%20q12%20-18%204%20-16%20q-8%202%20-4%2016%22%20fill%3D%22%23ffe08a%22/%3E%0A%3Crect%20x%3D%22254%22%20y%3D%22300%22%20width%3D%2236%22%20height%3D%2228%22%20fill%3D%22%234aa3ff%22/%3E%3Crect%20x%3D%22268%22%20y%3D%22300%22%20width%3D%226%22%20height%3D%2228%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%22254%22%20y%3D%22312%22%20width%3D%2236%22%20height%3D%225%22%20fill%3D%22%23fff%22/%3E%0A%3Crect%20x%3D%22176%22%20y%3D%22304%22%20width%3D%2230%22%20height%3D%2224%22%20fill%3D%22%23f2c14e%22/%3E%3Crect%20x%3D%22188%22%20y%3D%22304%22%20width%3D%226%22%20height%3D%2224%22%20fill%3D%22%23e5484d%22/%3E%3C/g%3E%0A%3Cg%3E%3Ccircle%20cx%3D%22372%22%20cy%3D%22290%22%20r%3D%2238%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%22372%22%20cy%3D%22238%22%20r%3D%2229%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%22372%22%20cy%3D%22196%22%20r%3D%2221%22%20fill%3D%22%23fff%22/%3E%0A%3Ccircle%20cx%3D%22365%22%20cy%3D%22191%22%20r%3D%223%22%20fill%3D%22%23222%22/%3E%3Ccircle%20cx%3D%22380%22%20cy%3D%22191%22%20r%3D%223%22%20fill%3D%22%23222%22/%3E%3Cpolygon%20points%3D%22372%2C198%20396%2C203%20372%2C208%22%20fill%3D%22%23ff8c1a%22/%3E%0A%3Ccircle%20cx%3D%22372%22%20cy%3D%22228%22%20r%3D%223%22%20fill%3D%22%23222%22/%3E%3Ccircle%20cx%3D%22372%22%20cy%3D%22242%22%20r%3D%223%22%20fill%3D%22%23222%22/%3E%3Ccircle%20cx%3D%22372%22%20cy%3D%22256%22%20r%3D%223%22%20fill%3D%22%23222%22/%3E%0A%3Crect%20x%3D%22352%22%20y%3D%22170%22%20width%3D%2240%22%20height%3D%228%22%20fill%3D%22%23222%22/%3E%3Crect%20x%3D%22360%22%20y%3D%22148%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23222%22/%3E%0A%3Cpath%20d%3D%22M352%20214%20Q372%20228%20392%20214%20L392%20224%20Q372%20238%20352%20224Z%22%20fill%3D%22%23e5484d%22/%3E%0A%3Cpath%20d%3D%22M343%20238%20L318%20220%22%20stroke%3D%22%236b3f1d%22%20stroke-width%3D%224%22/%3E%3Cpath%20d%3D%22M401%20238%20L426%20220%22%20stroke%3D%22%236b3f1d%22%20stroke-width%3D%224%22/%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.9%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%22150%22%20r%3D%222.5%22/%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%2280%22%20r%3D%222.5%22/%3E%3Ccircle%20cx%3D%22330%22%20cy%3D%22150%22%20r%3D%222.5%22/%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%22200%22%20r%3D%222.5%22/%3E%3Ccircle%20cx%3D%22240%22%20cy%3D%22180%22%20r%3D%222.5%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22240%22%20r%3D%222.5%22/%3E%3Ccircle%20cx%3D%22460%22%20cy%3D%22140%22%20r%3D%222.5%22/%3E%3Ccircle%20cx%3D%22290%22%20cy%3D%22230%22%20r%3D%222.5%22/%3E%3C/g%3E%0A%3C/svg%3E", "objects": [{"name": "The golden star", "x": 24.8, "y": 32.8, "r": 5}, {"name": "The moon", "x": 83.3, "y": 19.4, "r": 7}, {"name": "A top hat", "x": 77.5, "y": 44.4, "r": 6}, {"name": "A red present", "x": 47.3, "y": 85.3, "r": 6}, {"name": "A blue present", "x": 56.7, "y": 87.2, "r": 5}, {"name": "A carrot nose", "x": 80.0, "y": 56.4, "r": 4}]};
+const HUNT = {"img": "spot.jpg", "total": 10, "objects": [{"name": "elf hat", "pts": [[22.22, 9.81], [22.22, 61.11]], "r": 4.9}, {"name": "blue balloon", "pts": [[86.76, 10.13], [86.76, 61.42]], "r": 5.54}, {"name": "elf arm", "pts": [[73.15, 12.42], [73.15, 63.72]], "r": 4.9}, {"name": "snowman arms", "pts": [[57.78, 15.14], [57.78, 66.43]], "r": 7.45}, {"name": "ornament colour", "pts": [[10.93, 15.76], [10.93, 67.06]], "r": 3.83}, {"name": "soccer ball", "pts": [[33.7, 27.87], [33.7, 79.17]], "r": 3.41}, {"name": "cat tail", "pts": [[33.52, 34.55], [33.52, 85.85]], "r": 3.41}, {"name": "toy car", "pts": [[79.35, 38.0], [79.35, 89.29]], "r": 5.11}, {"name": "teddy bow", "pts": [[90.46, 38.0], [90.46, 89.29]], "r": 3.41}, {"name": "ornament colour 2", "pts": [[19.91, 43.53], [19.9, 94.82]], "r": 4.05}]};
 const CROSS = {"rows": 9, "cols": 12, "cells": [[null, null, null, null, "C", null, null, null, null, null, null, "S"], ["C", null, "T", null, "H", null, null, null, null, null, null, "L"], ["O", null, "I", null, "I", null, "S", null, null, null, null, "E"], ["O", "R", "N", "A", "M", "E", "N", "T", null, null, null, "I"], ["K", null, "S", null, "N", null, "O", null, null, "C", null, "G"], ["I", null, "E", null, "E", null, "W", "R", "E", "A", "T", "H"], ["E", null, "L", null, "Y", null, "M", null, null, "R", null, null], ["S", null, null, null, null, null, "A", null, null, "O", null, null], [null, null, null, null, null, "A", "N", "G", "E", "L", null, null]], "words": [{"word": "ORNAMENT", "clue": "Bauble you hang on the tree", "dir": "A", "r": 3, "c": 0, "num": 6}, {"word": "SNOWMAN", "clue": "Frosty is one", "dir": "D", "r": 2, "c": 6, "num": 5}, {"word": "CHIMNEY", "clue": "Santa's way into the house", "dir": "D", "r": 0, "c": 4, "num": 1}, {"word": "COOKIES", "clue": "Left out for Santa with a glass of milk", "dir": "D", "r": 1, "c": 0, "num": 3}, {"word": "TINSEL", "clue": "Shiny strands draped on the tree", "dir": "D", "r": 1, "c": 2, "num": 4}, {"word": "WREATH", "clue": "Circular decoration for the front door", "dir": "A", "r": 5, "c": 6, "num": 8}, {"word": "SLEIGH", "clue": "Santa's ride", "dir": "D", "r": 0, "c": 11, "num": 2}, {"word": "CAROL", "clue": "Festive song sung door to door", "dir": "D", "r": 4, "c": 9, "num": 7}, {"word": "ANGEL", "clue": "Often sits on top of the tree", "dir": "A", "r": 8, "c": 5, "num": 9}]};
 const $ = id => document.getElementById(id);
 const el = (tag, cls, txt) => { const e=document.createElement(tag); if (cls) e.className=cls; if (txt!==undefined) e.textContent=txt; return e; };
 const fmt = s => Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const pad = n => String(n).padStart(2,'0');
-const todayStr = () => { const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+const todayStr = () => { if (window.__TODAY) return window.__TODAY; const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
 const niceDate = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); };
 const qs = new URLSearchParams(location.search);
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -270,9 +284,11 @@ function makeMock(){
     async roster(){ return S.roster.slice(); },
     async runs(){ return S.runs.map(r=>({...r})); },
     async awards(){ return S.awards.map(a=>({...a})); },
+    async myRuns(n,p){ return S.runs.filter(r=>r.player===n).map(r=>({...r})); },
+    async hostBoard(pass){ return {runs:S.runs.map(r=>({...r})),awards:S.awards.map(a=>({...a}))}; },
     async login(n,p){ return login(n,p); },
     async startRun(n,p,day){ n=login(n,p); let r=S.runs.find(x=>x.player===n&&x.day===day);
-      if (!r){ if (dd(day)!==todayStr() && !window.__ANYDAY) throw new Error('This game is not open today'); r={player:n,day,started_ms:Date.now(),finished_at:null,secs:null}; S.runs.push(r); }
+      if (!r){ const cl=(DAYS.find(x=>x.key===day)||{}).closeAt; if (cl && Date.now()>=cl && !window.__ANYDAY && !qs.has('test') && !qs.has('open')) throw new Error('This game has closed'); const od=(DAYS.find(x=>x.key===day)||{}).openAt; if (od && Date.now()<od && !window.__ANYDAY && !qs.has('open') && !qs.has('test')) throw new Error('This game has not opened yet. Please wait for the countdown.'); r={player:n,day,started_ms:Date.now(),finished_at:null,secs:null}; S.runs.push(r); }
       return {finished:!!r.finished_at, secs:r.secs, elapsed:Math.floor((Date.now()-r.started_ms)/1000)}; },
     async finishRun(n,p,day,pen,detail){ n=login(n,p); const r=S.runs.find(x=>x.player===n&&x.day===day); if(!r) throw new Error('Start the game first'); if(!r.finished_at){ r.finished_at=new Date().toISOString(); r.secs=Math.floor((Date.now()-r.started_ms)/1000)+Math.max(0,Math.min(pen||0,600)); r.detail=detail; } return r.secs; },
     async setAward(pass,player,note,live,extra){ if (pass!=='host') throw new Error('Wrong host passcode'); let a=S.awards.find(x=>x.player===player); if(!a){ a={player}; S.awards.push(a); } Object.assign(a,{note,live,extra}); },
@@ -289,6 +305,8 @@ function makeLive(){
     async roster(){ return (await get('roster?select=name&order=name')).map(x=>x.name); },
     async runs(){ return get('runs?select=player,day,secs,finished_at,started_at'); },
     async awards(){ return get('awards?select=player,note,live,extra'); },
+    async myRuns(n,p){ return rpc('my_runs',{p_name:n,p_pin:p}); },
+    async hostBoard(pass){ return rpc('host_board',{p_pass:pass}); },
     async login(n,p){ return rpc('login',{p_name:n,p_pin:p}); },
     async startRun(n,p,day){ return rpc('start_run',{p_name:n,p_pin:p,p_day:day}); },
     async finishRun(n,p,day,pen,detail){ return rpc('finish_run',{p_name:n,p_pin:p,p_day:day,p_penalty:pen||0,p_detail:detail||''}); },
@@ -306,7 +324,9 @@ const loadLogin = () => { try{ return JSON.parse(localStorage.getItem(SKEY)||'nu
 const clearLogin = () => { try{ localStorage.removeItem(SKEY); }catch(e){} };
 
 async function refresh(){
-  try { const [runs,awards,ros]=await Promise.all([API.runs(),API.awards(),API.roster()]); ROSTER=ros; RUNS=runs; SCORES={}; AWARDS={};
+  try { let runs,awards,ros; ros=await API.roster(); if(HOSTPASS&&!demo){ try{ const hb=await API.hostBoard(HOSTPASS); runs=hb.runs||[]; awards=hb.awards||[]; }catch(e){} }
+    if(!runs){ [runs,awards]=await Promise.all([API.runs(),API.awards()]); if(ME&&ME.pin&&!demo&&!runs.some(r=>r.player===ME.name)){ try{ const mine=await API.myRuns(ME.name,ME.pin); const have=new Set(runs.map(r=>r.player+'|'+r.day)); (mine||[]).forEach(r=>{ if(!have.has(r.player+'|'+r.day)) runs.push(r); }); }catch(e){} } }
+    ROSTER=ros; RUNS=runs; SCORES={}; AWARDS={};
     runs.forEach(r=>{ if(!r.finished_at) return; (SCORES[r.player]=SCORES[r.player]||{days:{}}).days[r.day]={secs:r.secs,finishedAt:String(r.finished_at)}; });
     awards.forEach(a=>AWARDS[a.player]=a); errMsg=''; } catch(e){ errMsg=e.message; }
   render();
@@ -325,9 +345,11 @@ function standings(){
     res[id].total=res[id].done*PTS.done+res[id].time+res[id].streak+res[id].perfect+res[id].host; });
   return Object.values(res).sort((a,b)=>b.total-a.total||a.done-b.done||a.id.localeCompare(b.id));
 }
-const todayGame = () => DAYS.find(d=>d.date===todayStr());
+const TESTKEY = qs.get('test');
+const todayGame = () => { if(TESTKEY) return DAYS.find(d=>d.key===TESTKEY)||DAYS[Number(TESTKEY)-1]||DAYS[0]; if(window.__TODAY) return DAYS.find(d=>d.date===window.__TODAY); const n=Date.now(); return DAYS.find(d=>n>=d.openAt&&n<d.closeAt) || DAYS.find(d=>d.date===todayStr()&&n<d.openAt); };
+const boardHidden = () => { if(qs.has('reveal')||HOSTPASS) return false; if(TESTKEY) return todayGame().key==='match'; const n=Date.now(); return n>=BOARD_HIDE_FROM && n<BOARD_REVEAL; };
 const dayNo = g => DAYS.findIndex(d=>d.key===g.key)+1;
-const dayState = d => d.date===todayStr()?'today':(d.date>todayStr()?'future':'past');
+const dayState = d => { const g=todayGame(); if(g && d.key===g.key) return 'today'; if(g) return DAYS.indexOf(d)>DAYS.indexOf(g)?'future':'past'; if(window.__TODAY) return d.date>todayStr()?'future':'past'; return Date.now()<d.openAt?'future':'past'; };
 
 /* ================= login gate ================= */
 function showGate(msg){
@@ -342,14 +364,14 @@ function showGate(msg){
   [l1,nm,dl,l2,pin,b,m].forEach(x=>c.appendChild(x)); const dm=el('button','btn ghost','Just try the games (no score)'); dm.style.marginTop='12px'; dm.onclick=()=>{ demo=true; ME={name:'Guest',pin:''}; enterApp(); }; c.appendChild(dm);
   w.appendChild(c);
 }
-function enterApp(){ $('gateWrap').innerHTML=''; $('app').style.display=''; if (location.hash==='#host') $('hostTab').style.display=''; splashDone=false; refresh(); if(!window.__poll) window.__poll=setInterval(()=>{ if($('todayBody').dataset.live!=='1' && !$('ov').classList.contains('show')) refresh(); },20000); }
+function enterApp(){ try{ new Image().src=HUNT.img; }catch(e){} $('gateWrap').innerHTML=''; $('app').style.display=''; if (location.hash==='#host') $('hostTab').style.display=''; splashDone=false; refresh(); if(!window.__poll) window.__poll=setInterval(()=>{ if($('todayBody').dataset.live!=='1' && !$('ov').classList.contains('show')) refresh(); },20000); }
 
 /* ================= render ================= */
 let splashDone=false;
-function render(){ if(!ME) return; renderBanner(); renderChips(); renderToday(); renderRules(); if(document.querySelector('.tab.active').dataset.p==='board') renderBoard(); if(location.hash==='#host') renderHost(); }
+function render(){ if(!ME) return; { const bt=document.querySelector('[data-p=board]'); bt.textContent=boardHidden()?'\uD83D\uDD12 Leaderboard':'\uD83C\uDFC6 Leaderboard'; } renderBanner(); renderChips(); renderToday(); renderRules(); if(document.querySelector('.tab.active').dataset.p==='board') renderBoard(); if(location.hash==='#host') renderHost(); }
 function renderBanner(){ const b=$('banner'); const st=standings().find(s=>s.id===ME.name); b.innerHTML='';
   b.appendChild(el('span','me','\ud83d\udc64 '+ME.name)); b.appendChild(el('span','dim', st?('\u00b7 '+st.total+' \ud83e\ude99 \u00b7 '+st.done+'/'+DAYS.length+' days done'):'\u00b7 ready to play'));
-  if(demo) b.appendChild(el('span','chip today','DEMO: nothing is saved')); if(!LIVE) b.appendChild(el('span','chip','Preview mode: scores are not shared'));
+  if(demo) b.appendChild(el('span','chip today','DEMO: nothing is saved')); if(TESTKEY) b.appendChild(el('span','chip today','TEST MODE: '+todayGame().title)); if(!LIVE) b.appendChild(el('span','chip','Preview mode: scores are not shared'));
   if(errMsg) b.appendChild(el('span','chip miss',errMsg)); const out=el('button','btn ghost','Switch player'); out.style.marginLeft='auto'; out.onclick=()=>{ clearLogin(); ME=null; demo=false; stopGame(); showGate(); }; b.appendChild(out); }
 function renderChips(){ const c=$('chips'); c.innerHTML=''; DAYS.forEach((d,i)=>{ const s=dayState(d); const mine=SCORES[ME.name]&&SCORES[ME.name].days[d.key]; let cls='chip', mark='';
   if(mine){ cls+=' done'; mark=' \u2713 '+fmt(mine.secs); } else if(s==='today'){ cls+=' today'; mark=' \u2190 today'; } else if(s==='past'){ cls+=' miss'; mark=' missed'; }
@@ -364,13 +386,13 @@ function showSplash(g, onGo){
   overlay(box=>{ box.appendChild(el('div','small','The Great Elf Olympics')); box.appendChild(el('h2',null,'Welcome to Day '+dayNo(g))); box.appendChild(el('div','gicon',g.icon)); box.appendChild(el('div','row',g.title)); const r=el('div','row',g.blurb); r.style.marginBottom='18px'; box.appendChild(r);
     const b=el('button','btn big','\ud83c\udf81 Let\'s go'); b.onclick=()=>{ closeOverlay(); onGo(); }; box.appendChild(b); }); FX.show(3500,false);
 }
-function showFinish(g, secs){
+function showFinish(g, secs, detail){
   const st=standings().find(s=>s.id===ME.name); const r=st&&st.days[g.key]; const rank=r?r.rank:null; let streakDays=0; for(let i=dayNo(g)-1;i>=0;i--){ if(st&&st.days[DAYS[i].key]) streakDays++; else break; }
   const coins=PTS.done+(rank&&rank<=3?PTS.rank[rank-1]:0)+(streakDays>1?PTS.streak:0); const next=DAYS.find(d=>d.date>g.date);
-  overlay(box=>{ box.appendChild(el('div','small','Day '+dayNo(g)+' complete')); box.appendChild(el('h2',null,'Ho ho ho, '+ME.name.split(' ')[0]+'!')); box.appendChild(el('div','gicon','\ud83c\udf85')); box.appendChild(el('div','bigtime',fmt(secs)));
-    box.appendChild(el('div','row', rank?('You are #'+rank+' on '+g.title+' so far.'):'Time recorded.')); box.appendChild(el('div','row','+'+coins+' \ud83e\ude99 earned today'+(streakDays>1?' (streak bonus included)':'')));
+  overlay(box=>{ box.appendChild(el('div','small','Day '+dayNo(g)+' complete')); box.appendChild(el('h2',null,'Ho ho ho, '+ME.name.split(' ')[0]+'!')); box.appendChild(el('div','gicon','\ud83c\udf85')); box.appendChild(el('div','bigtime',fmt(secs))); if(detail) box.appendChild(el('div','row',detail.charAt(0).toUpperCase()+detail.slice(1)));
+    if(boardHidden()){ box.appendChild(el('div','row','Your time is in! The leaderboard is a secret until the live finale on Wed 23 Dec.')); } else { box.appendChild(el('div','row', rank?('You are #'+rank+' on '+g.title+' so far.'):'Time recorded.')); box.appendChild(el('div','row','+'+coins+' \ud83e\ude99 earned today'+(streakDays>1?' (streak bonus included)':''))); }
     box.appendChild(el('div','row', next?('Next game: '+next.icon+' '+next.title+' on '+niceDate(next.date)+'. Keep the streak alive!'):'That was the last game. See you at the live finale!'));
-    const b=el('button','btn big','See the leaderboard'); b.style.marginTop='14px'; b.onclick=()=>{ closeOverlay(); document.querySelector('[data-p=board]').click(); }; box.appendChild(b); }); FX.show(6000,true);
+    const hb=boardHidden(); const b=el('button','btn big',hb?'Close':'See the leaderboard'); b.style.marginTop='14px'; b.onclick=()=>{ closeOverlay(); if(!hb) document.querySelector('[data-p=board]').click(); }; box.appendChild(b); }); FX.show(6000,true);
 }
 
 function renderToday(){
@@ -378,11 +400,14 @@ function renderToday(){
   let g=todayGame();
   if(demo){ const sel=el('select'); sel.id='demoSel'; DAYS.forEach(d=>{ const o=el('option',null,d.icon+' '+d.title); o.value=d.key; sel.appendChild(o); }); sel.value=window.__demoKey||(g?g.key:DAYS[0].key);
     sel.onchange=()=>{ window.__demoKey=sel.value; body.dataset.live='0'; stopGame(); renderToday(); }; const w=el('div','card'); w.appendChild(el('div','lbl','Demo: choose any game')); w.appendChild(sel); body.appendChild(w); g=DAYS.find(d=>d.key===sel.value); }
-  if(!g){ const next=DAYS.find(d=>d.date>todayStr()); const c=el('div','card'); c.appendChild(el('h3',null,'No game today \ud83c\udf84')); c.appendChild(el('div','dim', next?'The next game is '+next.icon+' '+next.title+' on '+niceDate(next.date)+'. Check the leaderboard in the meantime!':'All games are done. See the final leaderboard!')); body.appendChild(c); return; }
+  if(!g){ const next=DAYS.find(d=>Date.now()<d.openAt); const c=el('div','card'); c.appendChild(el('h3',null,'No game today \ud83c\udf84')); c.appendChild(el('div','dim', next?'The next game is '+next.icon+' '+next.title+' on '+niceDate(next.date)+' at 6 PM.'+(boardHidden()?'':' Check the leaderboard in the meantime!'):'All five games are done. Join the live finale on Wed 23 Dec!')); body.appendChild(c); return; }
   const head=el('div','card'); head.appendChild(el('h3',null,'Day '+dayNo(g)+' \u00b7 '+g.icon+' '+g.title)); head.appendChild(el('div','dim',g.blurb+(demo?'':' Your timer starts when you press Start and keeps running if you close the page.'))); body.appendChild(head);
+  clearInterval(window.__lockIv); window.__lockIv=null;
+  if(!demo && !qs.has('open') && !TESTKEY && g.openAt && Date.now()<g.openAt){ const c=el('div','card done-card'); c.appendChild(el('div',null,'\uD83C\uDF81')); c.appendChild(el('h3',null,'Opens at '+new Date(g.openAt).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST')); const tt=el('div','t'); c.appendChild(tt); c.appendChild(el('div','dim','Hang tight. The game unlocks by itself when the countdown ends.')); body.appendChild(c);
+    const upd=()=>{ const ms=g.openAt-Date.now(); if(ms<=0){ clearInterval(window.__lockIv); window.__lockIv=null; renderToday(); return; } const s=Math.ceil(ms/1000); tt.textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60); }; window.__lockIv=setInterval(upd,1000); upd(); return; }
   const mine=!demo && SCORES[ME.name] && SCORES[ME.name].days[g.key];
   if(mine){ const c=el('div','card done-card'); c.appendChild(el('div',null,'\ud83c\udf81')); c.appendChild(el('h3',null,'You finished!')); c.appendChild(el('div','t',fmt(mine.secs)));
-    const st=standings().find(s=>s.id===ME.name), r=st&&st.days[g.key]; c.appendChild(el('div','dim',r?'Rank #'+r.rank+' so far today. Check the leaderboard!':'')); body.appendChild(c); return; }
+    const st=standings().find(s=>s.id===ME.name), r=st&&st.days[g.key]; c.appendChild(el('div','dim',boardHidden()?'Ranks are a secret until the live finale on Wed 23 Dec!':(r?'Rank #'+r.rank+' so far today. Check the leaderboard!':''))); body.appendChild(c); body.appendChild(eggCard(g)); return; }
   const running=!demo && RUNS.find(r=>r.player===ME.name && r.day===g.key && !r.finished_at);
   const begin=async()=>{ body.dataset.live='1'; try{ const res=demo?{elapsed:0}:await API.startRun(ME.name,ME.pin,g.key); if(res.finished){ body.dataset.live='0'; await refresh(); return; } startGame(g,res.elapsed||0,body); }
     catch(e){ body.dataset.live='0'; errMsg=e.message; render(); } };
@@ -393,15 +418,16 @@ function renderToday(){
 }
 function startGame(g, elapsed0, body){
   body.dataset.live='1'; body.querySelectorAll('.startcard').forEach(x=>x.remove()); const startedAt=Date.now()-elapsed0*1000;
-  const card=el('div','card'); const bar=el('div','bar'); const clock=el('div','clock','0:00'); const stat=el('span','stat',''); bar.appendChild(clock); bar.appendChild(stat); card.appendChild(bar); const stage=el('div'); card.appendChild(stage); body.appendChild(card);
-  let penalty=0, finished=false; const ctx={stat:t=>{stat.textContent=t;},penalize:s=>{penalty+=s;},done};
+  const card=el('div','card'); const bar=el('div','bar gamebar'); const clock=el('div','clock','0:00'); const stat=el('span','stat',''); bar.appendChild(clock); bar.appendChild(stat); card.appendChild(bar); const stage=el('div'); card.appendChild(stage); body.appendChild(card);
+  let penalty=0, finished=false; const ctx={stat:t=>{stat.textContent=t;},penalize:s=>{penalty+=s;},done,limit:g.limit||0,onTime:null};
   const elapsed=()=>Math.floor((Date.now()-startedAt)/1000)+penalty;
-  clockIv=setInterval(()=>{ if(!finished) clock.textContent=fmt(elapsed()); },500); clock.textContent=fmt(elapsed());
-  async function done(detail){ if(finished) return; finished=true; clearInterval(clockIv); let secs=elapsed(); clock.textContent=fmt(secs);
+  const tick=()=>{ if(finished) return; const e=elapsed(); if(g.limit){ clock.textContent=fmt(Math.max(0,g.limit-e)); clock.classList.toggle('low',g.limit-e<=10); if(e>=g.limit&&ctx.onTime) ctx.onTime(); } else clock.textContent=fmt(e); };
+  clockIv=setInterval(tick,250); tick();
+  async function done(detail,extra){ if(finished) return; finished=true; clearInterval(clockIv); penalty+=(extra||0); let secs=elapsed(); clock.textContent=g.limit?'0:00':fmt(secs);
     if(demo){ stage.innerHTML=''; stage.appendChild(el('div','dim','\ud83c\udf89 Finished in '+fmt(secs)+': '+detail+'. (Demo: not recorded)')); FX.show(3000,true); return; }
-    try{ secs=await API.finishRun(ME.name,ME.pin,g.key,penalty,detail); }catch(e){ errMsg='Could not save your time: '+e.message; finished=false; stage.appendChild(el('div','msg err',errMsg)); const rb=el('button','btn','Try saving again'); rb.onclick=()=>{ rb.remove(); done(detail); }; stage.appendChild(rb); return; }
-    stopGame(); await refresh(); showFinish(g,secs); }
-  activeGame=g.key; GAMES[g.key](stage,ctx);
+    try{ secs=await API.finishRun(ME.name,ME.pin,g.key,penalty,detail); }catch(e){ errMsg='Could not save your time: '+e.message; finished=false; stage.appendChild(el('div','msg err',errMsg)); const rb=el('button','btn','Try saving again'); rb.onclick=()=>{ rb.remove(); done(detail,0); }; stage.appendChild(rb); return; }
+    stopGame(); await refresh(); showFinish(g,secs,detail); }
+  activeGame=g.key; GAMES[g.key](stage,ctx); try{ card.scrollIntoView({block:'start'}); }catch(e){}
 }
 
 /* ================= GAMES ================= */
@@ -510,9 +536,48 @@ GAMES.match = (stage, ctx) => {
 
 
 
+GAMES.hunt = (stage, ctx) => {
+  const O=HUNT.objects, N=O.length; const box=el('div','spotbox'); const img=el('img'); img.src=HUNT.img; img.alt='Two Christmas pictures with '+N+' differences'; img.draggable=false; box.appendChild(img);
+  const dots=el('div','dots'); for(let i=0;i<N;i++) dots.appendChild(el('span','dot')); stage.appendChild(dots); stage.appendChild(box);
+  stage.appendChild(el('div','dim','Tap a difference in either picture. A wrong tap costs '+PTS.wrongTapSecs+' seconds. Each difference you miss adds '+PTS.missSecs+' seconds.'));
+  const found=new Set(); let wrong=0, over=false; ctx.stat('Found 0 / '+N);
+  const wr=()=>wrong?' ('+wrong+' wrong tap'+(wrong>1?'s':'')+')':'';
+  ctx.onTime=()=>{ if(over) return; over=true; ctx.done('found '+found.size+' of '+N+' differences, time up'+wr(), (N-found.size)*PTS.missSecs); };
+  box.addEventListener('click',e=>{ if(over) return; const r=img.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width*100, y=(e.clientY-r.top)/r.height*100, ar=r.width/r.height; let best=-1, bd=1e9;
+    O.forEach((o,i)=>{ if(found.has(i)) return; o.pts.forEach(p=>{ const d=Math.hypot(x-p[0],(y-p[1])/ar); if(d<=o.r && d<bd){ bd=d; best=i; } }); });
+    if(best>=0){ found.add(best); dots.children[best].classList.add('on'); O[best].pts.forEach(p=>{ const ring=el('div','ring'); ring.style.left=p[0]+'%'; ring.style.top=p[1]+'%'; ring.style.width=(O[best].r*1.5)+'%'; ring.style.aspectRatio='1'; box.appendChild(ring); });
+      ctx.stat('Found '+found.size+' / '+N); if(found.size===N){ over=true; ctx.done('found all '+N+' differences'+wr()); } }
+    else { wrong++; ctx.penalize(PTS.wrongTapSecs); const m=el('div','tapx','\u2715'); m.style.left=(e.clientX-r.left)+'px'; m.style.top=(e.clientY-r.top)+'px'; box.appendChild(m); setTimeout(()=>m.remove(),1000); ctx.stat('Found '+found.size+' / '+N+' \u00B7 +'+(wrong*PTS.wrongTapSecs)+'s penalty'); } });
+};
+
+
+/* ================= eggnog Santa ================= */
+const EGG_LINES=[
+  "Santa is on his third eggnog. Put your feet up and come back {next} at 6 PM for more fun!",
+  "Crossword conquered! Santa says your brain deserves eggnog too. See you {next} at 6 PM!",
+  "Every piece in place. Santa is slurping his eggnog and the elves are practising for {next} at 6 PM!",
+  "Words found, eggnog poured. Santa is napping now. Wake him up {next} at 6 PM!",
+  "That's a wrap on the games! Santa is on his fifth eggnog and the Nice List stays secret until the live finale on {next}. See you there!"];
+function eggCard(g){
+  const i=DAYS.findIndex(d=>d.key===g.key); const nx=DAYS[i+1]; const nextTxt=nx?niceDate(nx.date):'Wed 23 Dec';
+  const c=el('div','card eggcard'); const sv=document.createElement('div'); sv.className='eggsvg';
+  sv.innerHTML='<svg class="eggs" viewBox="0 0 190 180" aria-hidden="true"><ellipse cx="90" cy="176" rx="64" ry="9" fill="rgba(0,0,0,.25)"/><ellipse cx="90" cy="150" rx="60" ry="44" fill="#e5484d"/><rect x="84" y="112" width="12" height="70" rx="6" fill="#fff"/><rect x="32" y="146" width="116" height="13" fill="#161616"/><rect x="78" y="143" width="24" height="19" rx="3" fill="#f2c14e"/><rect x="85" y="149" width="10" height="8" rx="2" fill="#161616"/>'
+   +'<path d="M44 124 Q24 150 34 170" stroke="#e5484d" stroke-width="20" stroke-linecap="round" fill="none"/><circle cx="35" cy="172" r="10" fill="#fff"/><circle cx="90" cy="70" r="33" fill="#fcd5b5"/>'
+   +'<circle cx="64" cy="90" r="13" fill="#fff"/><circle cx="76" cy="103" r="14" fill="#fff"/><circle cx="90" cy="109" r="15" fill="#fff"/><circle cx="104" cy="103" r="14" fill="#fff"/><circle cx="116" cy="90" r="13" fill="#fff"/><ellipse cx="90" cy="88" rx="28" ry="20" fill="#fff"/>'
+   +'<path d="M78 96 Q90 112 102 96 Q90 100 78 96 Z" fill="#8a1f24"/><ellipse cx="80" cy="82" rx="11" ry="7.5" fill="#fff"/><ellipse cx="100" cy="82" rx="11" ry="7.5" fill="#fff"/><path class="eggm" d="M69 84 Q80 93 90 86 Q100 93 111 84 Q104 97 90 93 Q76 97 69 84 Z" fill="#f7e3a1"/><circle cx="90" cy="80" r="6.5" fill="#f4a08b"/>'
+   +'<ellipse class="eye" cx="77" cy="62" rx="5" ry="6.5" fill="#1d1d1d"/><ellipse class="eye" cx="103" cy="62" rx="5" ry="6.5" fill="#1d1d1d"/><circle cx="79" cy="59" r="2" fill="#fff"/><circle cx="105" cy="59" r="2" fill="#fff"/><path d="M68 52 Q77 46 86 52 M94 52 Q103 46 112 52" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none"/><circle cx="64" cy="76" r="6" fill="rgba(255,110,120,.45)"/><circle cx="116" cy="76" r="6" fill="rgba(255,110,120,.45)"/>'
+   +'<path d="M60 48 Q58 8 96 4 Q122 4 132 30 Q148 36 148 52 Q136 42 124 42 Q128 50 126 54 Z" fill="#e5484d"/><rect x="56" y="42" width="74" height="15" rx="7.5" fill="#fff"/><circle cx="148" cy="54" r="10" fill="#fff"/>'
+   +'<g class="sip"><path d="M126 128 Q146 140 154 150" stroke="#e5484d" stroke-width="20" stroke-linecap="round" fill="none"/><g class="mug"><path d="M168 134 Q183 134 183 146 Q183 158 168 158" stroke="#dfeaf3" stroke-width="5" fill="none"/><rect x="142" y="128" width="26" height="31" rx="6" fill="rgba(255,255,255,.22)" stroke="#dfeaf3" stroke-width="2"/><rect class="liq" x="145" y="134" width="20" height="22" rx="3" fill="#f7e3a1"/><rect x="145" y="134" width="20" height="3" fill="#c98a45"/><circle cx="150" cy="150" r="9" fill="#fff"/></g></g>'
+   +'<text class="ahh" x="6" y="24" font-size="20" font-weight="700" fill="#f2c14e" font-family="Georgia,serif">Ahh!</text></svg>';
+  c.appendChild(sv); const tx=el('div','eggtxt'); tx.appendChild(el('div','lbl','Day '+(i+1)+' done')); tx.appendChild(el('div','eggline',EGG_LINES[Math.min(i,EGG_LINES.length-1)].replace('{next}',nextTxt))); c.appendChild(tx); return c;
+}
+
 /* ================= leaderboard ================= */
 function renderBoard(){
-  const st=standings();
+  const bl=$('boardLock'), pb=$('p-board'); const hid=boardHidden(); pb.classList.toggle('hid',hid); bl.innerHTML='';
+  document.querySelector('[data-p=board]').textContent=hid?'\uD83D\uDD12 Leaderboard':'\uD83C\uDFC6 Leaderboard';
+  if(hid){ const c=el('div','card done-card'); c.appendChild(el('div',null,'\uD83E\uDD2B')); c.appendChild(el('h3',null,'The Nice List is a secret')); c.appendChild(el('div','dim','Santa is checking it twice. The leaderboard is hidden now and will be revealed on Wed 23 Dec at the live finale. Your scores are safe with the elves.')); bl.appendChild(c); return; }
+  const st=standings(); { const slot=$('eggSlot'); slot.innerHTML=''; const tg=todayGame(); const mine=tg&&SCORES[ME.name]&&SCORES[ME.name].days[tg.key]; if(mine) slot.appendChild(eggCard(tg)); }
   $('boardNote').textContent=st.length?'Points: '+PTS.done+' per finished day, time bonus (fastest +'+PTS.rank[0]+', 2nd +'+PTS.rank[1]+', 3rd +'+PTS.rank[2]+'), streak +'+PTS.streak+' per consecutive day, perfect week +'+PTS.perfect+', plus host bonuses.':'No one has played yet. Be the first!';
   const t=$('boardTbl'); t.innerHTML=''; const hr=el('tr'); ['#','Name'].concat(DAYS.map(d=>d.icon),['Days','Time','Streak','Host','Total']).forEach(h=>hr.appendChild(el('th',null,h))); t.appendChild(hr);
   st.forEach((s,i)=>{ const tr=el('tr',s.id===ME.name?'me':''); tr.appendChild(el('td',null,String(i+1))); tr.appendChild(el('td',null,s.id));
@@ -528,9 +593,9 @@ function renderRules(){ const p=$('p-rules'); if(p.dataset.built) return; p.data
   const c=el('div','card'); c.appendChild(el('div','lbl','Schedule')); DAYS.forEach((d,i)=>{ const r=el('div','dim'); r.style.padding='4px 0'; r.textContent='Day '+(i+1)+' \u00b7 '+niceDate(d.date)+' \u00b7 '+d.icon+' '+d.title+': '+d.blurb; c.appendChild(r); });
   c.appendChild(el('div','dim','Wed 23 Dec \u00b7 \ud83c\udf85 Live finale on Google Meet: Secret Santa reveal, the Nice List and the Naughty List.')); p.appendChild(c);
   const r=el('div','card'); r.appendChild(el('div','lbl','How it works'));
-  ['Each game opens on its own day (IST) and takes about 5 minutes. One attempt each.',
+  ['Each game opens at 6:00 PM IST on its own day and stays open until 12 noon IST the next day. The leaderboard is hidden from Tue 22 Dec and revealed at the live finale on Wed 23 Dec. It takes about 5 minutes. One attempt each.',
    'The clock runs on the server from the moment you press Start. Closing the page does not stop it.',
-   'Fastest finisher wins the day. In the Scavenger Hunt each wrong tap adds '+PTS.wrongTapSecs+' seconds.',
+   'Fastest finisher wins the day. Spot the Difference is a '+SPOT_SECONDS+'-second countdown: each wrong tap costs '+PTS.wrongTapSecs+' seconds and each difference you miss adds '+PTS.missSecs+' seconds, so finding more always beats finding fewer.',
    'Points: '+PTS.done+' per finished day \u00b7 time bonus +'+PTS.rank[0]+' / +'+PTS.rank[1]+' / +'+PTS.rank[2]+' for 1st / 2nd / 3rd \u00b7 +'+PTS.streak+' for each consecutive day after the first \u00b7 +'+PTS.perfect+' for a perfect week.',
    'The host adds +'+PTS.note+' for sending your Secret Santa note and +'+PTS.live+' for joining the live finale.',
    'The top 3 on the Nice List get a real gift. Anyone with zero coins lands on the Naughty List.',
@@ -541,7 +606,7 @@ let hostBuilt=false;
 function renderHost(){
   const p=$('p-host'); if(!hostBuilt){ hostBuilt=true; p.innerHTML='';
     p.appendChild(el('div','warn','Host only. Everything here needs the host passcode you set in the database.'));
-    const c0=el('div','card'); c0.appendChild(el('div','lbl','Host passcode')); const hp=el('input'); hp.type='password'; hp.id='hostPass'; hp.autocomplete='off'; hp.oninput=()=>{ HOSTPASS=hp.value; }; c0.appendChild(hp); p.appendChild(c0);
+    const c0=el('div','card'); c0.appendChild(el('div','lbl','Host passcode')); const hp=el('input'); hp.type='password'; hp.id='hostPass'; hp.autocomplete='off'; hp.oninput=()=>{ HOSTPASS=hp.value; }; c0.appendChild(hp); const ub=el('button','btn','Load all scores'); ub.style.marginTop='10px'; const um=el('div','msg'); ub.onclick=async()=>{ um.textContent='Loading...'; await refresh(); um.textContent=errMsg||'Loaded. The Leaderboard tab now shows everyone.'; }; c0.appendChild(ub); c0.appendChild(um); p.appendChild(c0);
     const c1=el('div','card'); c1.appendChild(el('div','lbl','Names to pre-add (optional, one per line). Players can also just type their own name.')); const ta=el('textarea'); ta.id='rosterTa'; ta.rows=8; c1.appendChild(ta);
     const sb=el('button','btn','Add names'); sb.style.marginTop='10px'; const sm=el('div','msg'); sm.id='rosterMsg'; sb.onclick=async()=>{ const names=ta.value.split('\n').map(x=>x.trim()).filter(Boolean); try{ await API.setRoster(HOSTPASS,names); sm.className='msg'; sm.textContent='Saved '+names.length+' names.'; ROSTER=await API.roster(); renderHost(); }catch(e){ sm.className='msg err'; sm.textContent=e.message; } }; c1.appendChild(sb); c1.appendChild(sm); p.appendChild(c1);
     const c2=el('div','card'); c2.appendChild(el('div','lbl','Host bonuses')); c2.appendChild(el('div','dim','Tick when someone sent their Secret Santa note (+'+PTS.note+') or joined the live finale (+'+PTS.live+'). Extra adds free points.')); const aw=el('div'); aw.id='awardList'; aw.style.marginTop='10px'; c2.appendChild(aw); const am=el('div','msg'); am.id='awardMsg'; c2.appendChild(am); p.appendChild(c2);

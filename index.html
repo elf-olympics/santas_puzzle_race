@@ -249,6 +249,7 @@ const niceDate = s => { const [y,m,d]=s.split('-').map(Number); return new Date(
 const qs = new URLSearchParams(location.search);
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+if (LIVE && Date.now() < Date.parse('2026-12-16T18:00:00+05:30') && !['test','open','demo','reveal','stay'].some(k=>qs.has(k)) && location.hash!=='#host') { location.replace('launch.html'); }
 
 /* ================= snow ================= */
 (function(){ if (REDUCED) return; const s=$('snow'); for(let i=0;i<22;i++){ const f=document.createElement('i'); f.textContent=Math.random()<.5?'\u2744':'\u2022'; f.style.left=(Math.random()*100)+'%'; f.style.fontSize=(8+Math.random()*12)+'px'; f.style.animationDuration=(9+Math.random()*12)+'s'; f.style.animationDelay=(-Math.random()*15)+'s'; s.appendChild(f); } })();
@@ -297,7 +298,7 @@ function makeMock(){
 }
 function makeLive(){
   const H = {'apikey':SUPABASE_ANON_KEY,'Content-Type':'application/json'}; if (SUPABASE_ANON_KEY.startsWith('eyJ')) H['Authorization']='Bearer '+SUPABASE_ANON_KEY; /* new sb_publishable_ keys go in apikey only */
-  async function call(path, opt){ let r; try { r = await fetch(SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/'+path, opt); } catch(e){ throw new Error('Cannot reach the server. Check your connection.'); }
+  async function call(path, opt){ let r; try { r = await fetch(((SUPABASE_URL.trim().match(/^https?:\/\/[^\/\s]+/)||[''])[0])+'/rest/v1/'+path, opt); } catch(e){ throw new Error('Cannot reach the server. Check your connection.'); }
     let t=null; try { t = await r.json(); } catch(e){} if (!r.ok) throw new Error((t && (t.message||t.error)) || 'Request failed ('+r.status+')'); return t; }
   const rpc = (fn,args) => call('rpc/'+fn,{method:'POST',headers:H,body:JSON.stringify(args)});
   const get = path => call(path,{headers:H});

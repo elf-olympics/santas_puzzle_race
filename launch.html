@@ -21,7 +21,7 @@
   .page{position:relative;z-index:3;max-width:760px;margin:0 auto;padding:46px 16px 40px;text-align:center;}
   .fly{position:absolute;top:56px;left:0;width:clamp(170px,26vw,260px);z-index:2;pointer-events:none;animation:flyx 13s linear infinite;}
   .fly svg{width:100%;height:auto;display:block;animation:bobfly 1.3s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));overflow:visible;}
-  @keyframes flyx{from{transform:translateX(-30vw);}to{transform:translateX(112vw);}} @keyframes bobfly{50%{transform:translateY(-12px) rotate(-1.5deg);}}
+  @keyframes flyx{from{transform:translateX(-30vw);}to{transform:translateX(112vw);}} .fly{animation:flyx 13s linear infinite,arcy 6.5s ease-in-out infinite;} @keyframes arcy{0%,100%{top:56px;}50%{top:16px;}} @keyframes bobfly{50%{transform:translateY(-12px) rotate(-1.5deg);}}
   h1{font-family:var(--display);font-size:clamp(34px,8.5vw,68px);line-height:1.05;margin:96px 0 8px;background:linear-gradient(90deg,#ff6b70,#f2c14e,#6fd08c,#ff6b70);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 5s linear infinite,rise .9s both;}
   @keyframes shimmer{to{background-position:250% 0;}} @keyframes rise{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:none;}}
   .sub{font-family:var(--display);font-size:clamp(18px,3.6vw,26px);color:var(--gold);margin:0 0 22px;text-shadow:0 0 14px rgba(242,193,78,.5);animation:rise .9s .25s both;}
@@ -47,12 +47,29 @@
   .bl{animation:glow 1.3s ease-in-out infinite;}
   .hill{position:fixed;left:-15%;width:130%;border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none;z-index:2;} .hill.h1{bottom:-90px;height:150px;background:#dbe9f7;} .hill.h2{bottom:-115px;height:150px;left:-40%;width:110%;background:#f4f8fd;}
   #fx{position:fixed;inset:0;pointer-events:none;z-index:90;}
+  .aur{position:fixed;inset:-10% -10% 30% -10%;pointer-events:none;z-index:0;overflow:hidden;} .aur i{position:absolute;left:-10%;width:120%;height:46%;filter:blur(46px);opacity:.5;mix-blend-mode:screen;border-radius:50%;}
+  .aur i:nth-child(1){top:0;background:linear-gradient(90deg,transparent,#2de08a,#3aa6ff,transparent);animation:aur1 11s ease-in-out infinite;}
+  .aur i:nth-child(2){top:16%;background:linear-gradient(90deg,transparent,#b06bff,#2de08a,transparent);animation:aur2 15s ease-in-out infinite;opacity:.38;}
+  @keyframes aur1{0%,100%{transform:translateX(-8%) skewX(-8deg) scaleY(.9);}50%{transform:translateX(10%) skewX(10deg) scaleY(1.25);}} @keyframes aur2{0%,100%{transform:translateX(10%) skewX(8deg);}50%{transform:translateX(-10%) skewX(-8deg) scaleY(1.3);}}
+  .moon{position:fixed;top:64px;right:7%;width:clamp(46px,8vw,84px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe6,#f3e6b0 60%,#d9c985);box-shadow:0 0 40px 12px rgba(255,244,190,.35);z-index:0;animation:moonp 6s ease-in-out infinite;pointer-events:none;} @keyframes moonp{50%{box-shadow:0 0 60px 20px rgba(255,244,190,.5);}}
+  .shoot{position:fixed;top:12%;left:70%;width:130px;height:2px;background:linear-gradient(90deg,#fff,transparent);transform:rotate(-28deg);opacity:0;z-index:0;pointer-events:none;animation:shoot 9s 3s infinite;} @keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(-28deg);}2%{opacity:1;}9%{opacity:0;transform:translate(-340px,190px) rotate(-28deg);}100%{opacity:0;}}
+  .village{position:fixed;left:0;right:0;bottom:34px;height:min(150px,22vh);z-index:1;pointer-events:none;} .village svg{width:100%;height:100%;display:block;} .win{animation:flick 3.4s ease-in-out infinite;} .win:nth-of-type(2n){animation-delay:-1.1s} .win:nth-of-type(3n){animation-delay:-2.2s} @keyframes flick{0%,100%{opacity:1;}45%{opacity:.55;}60%{opacity:.9;}}
+  .smoke{position:fixed;width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3);filter:blur(3px);z-index:1;pointer-events:none;animation:smk 4.5s linear infinite;} @keyframes smk{0%{transform:translate(0,0) scale(.5);opacity:.5;}100%{transform:translate(26px,-90px) scale(2.6);opacity:0;}}
+  .sp{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:2;animation:spk 1.3s ease-out forwards;} @keyframes spk{0%{opacity:1;transform:scale(1);}100%{opacity:0;transform:translate(-26px,34px) scale(.1);}}
+  .legA,.legB{transform-box:view-box;animation:gal .5s ease-in-out infinite;} .legA{transform-origin:256px 88px;} .legB{transform-origin:290px 88px;animation-delay:-.25s;} @keyframes gal{0%,100%{transform:rotate(-24deg);}50%{transform:rotate(24deg);}}
+  .sub{transition:opacity .45s;} .sub.fade{opacity:0;}
+  #cd5{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:80;pointer-events:none;font-family:var(--display);font-weight:700;font-size:min(46vw,46vh);color:#fff;text-shadow:0 0 30px #f2c14e,0 0 80px #e5484d;} body.final #cd5{display:flex;} #cd5 span{animation:zoomn 1s ease-out;} @keyframes zoomn{0%{transform:scale(2.4);opacity:0;}25%{opacity:.95;}100%{transform:scale(.7);opacity:0;}}
+  body.final .unit{border-color:#ff6b70;animation:thump 1s ease-in-out infinite;} @keyframes thump{50%{transform:scale(1.05);box-shadow:0 0 30px rgba(229,72,77,.6);}}
+  .big{animation:livepop 1s cubic-bezier(.2,1.6,.4,1) both;} @keyframes livepop{from{transform:scale(.3);opacity:0;}to{transform:none;opacity:1;}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="stars" id="stars" aria-hidden="true"></div><div class="snow" id="snow" aria-hidden="true"></div><div class="lights" id="lights" aria-hidden="true"></div>
-<canvas id="fx" aria-hidden="true"></canvas>
+<div class="aur" aria-hidden="true"><i></i><i></i></div><div class="moon" aria-hidden="true"></div><div class="shoot" aria-hidden="true"></div>
+<div class="village" aria-hidden="true"><svg viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice"><g fill="#0c2217"><path d="M0 150V96L50 70L100 96V150Z"/><path d="M130 150V84H210V150Z"/><path d="M130 84L170 52L210 84Z"/><rect x="190" y="52" width="14" height="30"/><path d="M260 150V100L320 66L380 100V150Z"/><rect x="340" y="56" width="14" height="26"/><path d="M430 150V92H520V150Z"/><path d="M430 92L475 56L520 92Z"/><path d="M580 150V104L630 78L680 104V150Z"/><path d="M730 150V88H820V150Z"/><path d="M730 88L775 52L820 88Z"/><rect x="798" y="50" width="14" height="30"/><path d="M880 150V98L940 64L1000 98V150Z"/><path d="M1040 150V90H1120V150Z"/><path d="M1040 90L1080 58L1120 90Z"/><path d="M1150 150V104L1200 80V150Z"/></g>
+<g fill="#ffcf5a"><rect class="win" x="148" y="106" width="14" height="16" rx="2"/><rect class="win" x="176" y="106" width="14" height="16" rx="2"/><rect class="win" x="300" y="112" width="14" height="16" rx="2"/><rect class="win" x="450" y="106" width="14" height="16" rx="2"/><rect class="win" x="488" y="106" width="14" height="16" rx="2"/><rect class="win" x="618" y="112" width="14" height="16" rx="2"/><rect class="win" x="750" y="106" width="14" height="16" rx="2"/><rect class="win" x="788" y="106" width="14" height="16" rx="2"/><rect class="win" x="930" y="110" width="14" height="16" rx="2"/><rect class="win" x="1060" y="106" width="14" height="16" rx="2"/><rect class="win" x="1092" y="106" width="14" height="16" rx="2"/></g></svg></div>
+<canvas id="fx" aria-hidden="true"></canvas><div id="cd5" aria-hidden="true"><span id="cd5n"></span></div>
 <div class="fly" aria-hidden="true"><svg viewBox="0 0 340 130"><defs><radialGradient id="rn"><stop offset="0" stop-color="#fff2a8"/><stop offset="1" stop-color="#e5484d"/></radialGradient></defs><g id="sleighG"><path d="M8 112 Q70 126 176 112 Q194 110 196 92" stroke="#f2c14e" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M52 98 L50 112 M140 98 L142 112" stroke="#f2c14e" stroke-width="5"/>
       <path d="M20 72 L178 72 Q188 72 184 86 Q176 100 154 102 L42 102 Q24 100 20 72 Z" fill="#c0262c" stroke="#f2c14e" stroke-width="3"/><path d="M20 72 Q4 58 16 42" stroke="#c0262c" stroke-width="9" fill="none" stroke-linecap="round"/>
       <circle cx="50" cy="56" r="22" fill="#8b5a2b"/><rect x="30" y="46" width="14" height="14" fill="#4aa8ff"/><rect x="58" y="42" width="14" height="14" fill="#f2c14e"/><path d="M30 53 H44 M37 46 V60" stroke="#fff" stroke-width="2"/>
@@ -62,7 +79,7 @@
       <ellipse cx="276" cy="74" rx="32" ry="17" fill="#8b5a2b"/><path d="M296 66 Q306 48 312 44" stroke="#8b5a2b" stroke-width="14" stroke-linecap="round" fill="none"/><ellipse cx="318" cy="42" rx="14" ry="11" fill="#8b5a2b"/>
       <circle cx="331" cy="44" r="6" fill="url(#rn)"><animate attributeName="opacity" values="1;.45;1" dur="1s" repeatCount="indefinite"/></circle><circle cx="316" cy="38" r="2.2" fill="#111"/>
       <path d="M312 32 L306 12 M306 12 L298 16 M306 12 L312 6 M320 31 L326 10 M326 10 L334 14 M326 10 L322 3" stroke="#5a3a1a" stroke-width="3" stroke-linecap="round" fill="none"/>
-      <path d="M250 86 L240 112 L246 118 M262 90 L256 116 L262 120 M292 88 L306 108 L314 106 M282 90 L292 112 L300 114" stroke="#6b4423" stroke-width="6" stroke-linecap="round" fill="none"/></g>
+      <g class="legA"><path d="M250 86 L240 112 L246 118 M262 90 L256 116 L262 120" stroke="#6b4423" stroke-width="6" stroke-linecap="round" fill="none"/></g><g class="legB"><path d="M292 88 L306 108 L314 106 M282 90 L292 112 L300 114" stroke="#6b4423" stroke-width="6" stroke-linecap="round" fill="none"/></g></g>
     </svg></div>
 <div class="page">
   <h1 id="ttl">The Great Elf Olympics</h1>
@@ -86,7 +103,9 @@
 <script>
 const $=id=>document.getElementById(id); const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const qs=new URLSearchParams(location.search);
-const TARGET=Date.parse(qs.get('t')||'2026-12-16T18:00:00+05:30');
+const DEFAULT_T='2026-12-16T18:00:00+05:30';
+let TARGET=Date.parse((qs.get('t')||DEFAULT_T).trim().replace(' ','+')); if(isNaN(TARGET)) TARGET=Date.parse(DEFAULT_T);
+const PREVIEW=qs.has('t');
 const FX = (function(){
   const cv=$('fx'), ctx=cv.getContext('2d'); let ps=[], raf=null, until=0, nextBurst=0;
   const COLS=['#e5484d','#6fd08c','#f2c14e','#ffffff','#ff8a5c','#8ad7ff'];
@@ -112,15 +131,23 @@ const FX = (function(){
   let l=''; for(let i=0;i<22;i++) l+='<b style="--c:'+COLS[i%COLS.length]+';animation-delay:-'+((i%5)*0.35).toFixed(2)+'s;margin-top:'+(i%2?6:0)+'px"></b>'; $('lights').innerHTML=l;
   let b=''; [[380,226,'#e5484d'],[366,252,'#f2c14e'],[398,258,'#4aa8ff'],[352,284,'#4aa8ff'],[384,288,'#e5484d'],[412,290,'#f2c14e'],[336,330,'#f2c14e'],[366,326,'#e5484d'],[398,322,'#d77bff'],[426,332,'#4aa8ff']].forEach((x,i)=>{ b+='<circle class="bl" cx="'+x[0]+'" cy="'+x[1]+'" r="5" fill="'+x[2]+'" style="animation-delay:-'+(i*0.23).toFixed(2)+'s"/>'; }); $('bulbs').innerHTML=b;
   if(!REDUCED){ let f=''; const sn=$('snow'); for(let i=0;i<46;i++){ const e=document.createElement('i'); e.textContent=Math.random()<.5?'\u2744':'\u2022'; e.style.left=(Math.random()*100)+'%'; e.style.fontSize=(8+Math.random()*14)+'px'; e.style.animationDuration=(7+Math.random()*10)+'s'; e.style.animationDelay=(-Math.random()*12)+'s'; sn.appendChild(e); } } })();
-const pad=n=>String(n).padStart(2,'0'); let live=false, last={};
+const pad=n=>String(n).padStart(2,'0');
+(function(){ if(REDUCED) return; const COLS=['#ffd873','#ffffff','#ff8a8e','#8ad7ff','#9be8b0']; const fly=document.querySelector('.fly');
+  setInterval(()=>{ if(document.hidden) return; const r=fly.getBoundingClientRect(); if(r.right<0||r.left>innerWidth) return; const e=document.createElement('i'); e.className='sp'; const c=COLS[Math.floor(Math.random()*COLS.length)]; e.style.background=c; e.style.boxShadow='0 0 8px 2px '+c; e.style.left=(r.left+r.width*(.02+Math.random()*.1))+'px'; e.style.top=(r.top+r.height*(.45+Math.random()*.4))+'px'; document.body.appendChild(e); setTimeout(()=>e.remove(),1400); },70);
+  const chim=[[0.165,.82],[0.665,.82],[0.355,.78]]; setInterval(()=>{ if(document.hidden) return; const v=document.querySelector('.village').getBoundingClientRect(); chim.forEach(([x,y],i)=>{ setTimeout(()=>{ const s=document.createElement('i'); s.className='smoke'; s.style.left=(innerWidth*x)+'px'; s.style.top=(v.top+v.height*y*0.55)+'px'; document.body.appendChild(s); setTimeout(()=>s.remove(),4600); },i*700); }); },2600);
+})();
+const LINES=['Santa is warming up the sleigh...','The elves are stretching their fingers...','Rudolph is polishing his nose...','Mrs. Claus is counting the cookies...','Someone spilled the eggnog again...','Get ready to find all the differences!'];
+let li=0; setInterval(()=>{ if(live) return; const s=$('sub'); s.classList.add('fade'); setTimeout(()=>{ li=(li+1)%LINES.length; if(!live) s.textContent=LINES[li]; s.classList.remove('fade'); },450); },4200);
+let lastFinal=-1; let live=false, last={};
 function set(id,v){ const e=$(id); if(last[id]!==v){ last[id]=v; e.textContent=v; e.classList.remove('flip'); void e.offsetWidth; e.classList.add('flip'); } }
 function goLive(first){ if(live) return; live=true; document.body.classList.add('live'); ['nD','nH','nM','nS'].forEach(i=>set(i,'00')); $('uD').style.display='none';
-  $('ttl').textContent="We're LIVE!"; $('sub').textContent='Ho Ho Ho! Let the games begin!'; $('when').innerHTML='Day 1 is open. Good luck, elves!';
+  $('ttl').textContent="We're LIVE!"; $('ttl').classList.add('big'); $('sub').textContent='Ho Ho Ho! Let the games begin!'; $('when').innerHTML='Day 1 is open. Good luck, elves!';
   FX.show(first?4500:9000,true); if(!first){ const iv=setInterval(()=>FX.show(5000,false),9000); setTimeout(()=>clearInterval(iv),60000); } }
-function tick(){ let s=Math.floor((TARGET-Date.now())/1000); if(s<=0){ goLive(live===false&&last.nS===undefined); return; }
+function tick(){ let s=Math.floor((TARGET-Date.now())/1000); if(s<=0){ document.body.classList.remove('final'); goLive(live===false&&last.nS===undefined); return; }
+  if(s<=5 && !REDUCED){ document.body.classList.add('final'); if(lastFinal!==s){ lastFinal=s; $('cd5').innerHTML='<span>'+s+'</span>'; FX.show(900,false); } } else document.body.classList.remove('final');
   const d=Math.floor(s/86400); s-=d*86400; const h=Math.floor(s/3600); s-=h*3600; const m=Math.floor(s/60); s-=m*60;
   $('uD').style.display=d>0?'':'none'; set('nD',pad(d)); set('nH',pad(h)); set('nM',pad(m)); set('nS',pad(s)); }
-tick(); const iv=setInterval(()=>{ tick(); if(live) clearInterval(iv); },250);
+if(PREVIEW) $('goBtn').href='index.html?open'; tick(); const iv=setInterval(()=>{ tick(); if(live) clearInterval(iv); },250);
 $('calBtn').onclick=()=>{ const url=location.href.split('?')[0].replace(/launch\.html$/,''); const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Great Elf Olympics//EN','BEGIN:VEVENT','UID:elf-olympics-live@launch','DTSTAMP:20261215T140000Z','DTSTART:20261216T123000Z','DTEND:20261216T124500Z','SUMMARY:The Great Elf Olympics goes live!','DESCRIPTION:Day 1 opens at 6:00 PM IST. Play here: '+url,'URL:'+url,'BEGIN:VALARM','TRIGGER:-PT10M','ACTION:DISPLAY','DESCRIPTION:Elf Olympics starts in 10 minutes','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download='great-elf-olympics.ics'; document.body.appendChild(a); a.click(); a.remove(); }catch(e){} };
 </script>

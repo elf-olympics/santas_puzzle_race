@@ -93,7 +93,7 @@
   <div class="when" id="when">Games go live <b>Wed 16 Dec &middot; 6:00 PM IST</b></div>
   <div class="gifts" aria-hidden="true"><span>&#x1F381;</span><span>&#x1F381;</span><span>&#x1F381;</span><span>&#x1F381;</span><span>&#x1F381;</span></div>
   <div class="tag">Five days. Five games. One jolly good time.</div>
-  <button class="btn cal" id="calBtn">&#x1F4C5; Add to calendar</button>
+  
   <a class="btn go" id="goBtn" href="index.html">&#x1F381; Enter the games</a>
   <svg class="scene" viewBox="300 170 160 215" aria-hidden="true"><g class="tree" transform="translate(0,10)"><rect x="370" y="344" width="20" height="26" fill="#6b4423"/><polygon points="380,262 440,344 320,344" fill="#1f6a35"/><polygon points="380,232 424,296 336,296" fill="#27783f"/><polygon points="380,206 410,252 350,252" fill="#2e8b4f"/><g id="bulbs"></g>
       <polygon class="star" points="380,184 385,200 402,200 388,210 394,226 380,216 366,226 372,210 358,200 375,200" fill="#f2c14e"/>
@@ -148,8 +148,7 @@ function tick(){ let s=Math.floor((TARGET-Date.now())/1000); if(s<=0){ document.
   const d=Math.floor(s/86400); s-=d*86400; const h=Math.floor(s/3600); s-=h*3600; const m=Math.floor(s/60); s-=m*60;
   $('uD').style.display=d>0?'':'none'; set('nD',pad(d)); set('nH',pad(h)); set('nM',pad(m)); set('nS',pad(s)); }
 if(PREVIEW) $('goBtn').href='index.html?open'; tick(); const iv=setInterval(()=>{ tick(); if(live) clearInterval(iv); },250);
-$('calBtn').onclick=()=>{ const url=location.href.split('?')[0].replace(/launch\.html$/,''); const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Great Elf Olympics//EN','BEGIN:VEVENT','UID:elf-olympics-live@launch','DTSTAMP:20261215T140000Z','DTSTART:20261216T123000Z','DTEND:20261216T124500Z','SUMMARY:The Great Elf Olympics goes live!','DESCRIPTION:Day 1 opens at 6:00 PM IST. Play here: '+url,'URL:'+url,'BEGIN:VALARM','TRIGGER:-PT10M','ACTION:DISPLAY','DESCRIPTION:Elf Olympics starts in 10 minutes','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-  try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download='great-elf-olympics.ics'; document.body.appendChild(a); a.click(); a.remove(); }catch(e){} };
+
 </script>
 </body>
 </html>

@@ -198,6 +198,8 @@
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
   body.hostonly .tab[data-p=today],body.hostonly #banner,body.hostonly #p-today{display:none!important;}
+  .hostcorner{position:fixed;left:8px;bottom:8px;z-index:25;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(13,26,18,.7);color:#fff;font-size:15px;line-height:1;cursor:pointer;opacity:.55;padding:0;} .hostcorner:hover{opacity:1;border-color:var(--gold);}
+  body.inapp .hostcorner{display:none;}
   /* ===== game skin ===== */
   body{background:radial-gradient(900px 500px at 15% -10%,rgba(229,72,77,.16),transparent 60%),radial-gradient(900px 600px at 95% 0%,rgba(111,208,140,.14),transparent 60%),linear-gradient(180deg,#0b1a12,#102a1b 55%,#0a140e);background-attachment:fixed;}
   .wrap{padding:14px 14px 110px;}
@@ -392,7 +394,7 @@ const dayState = d => { const g=todayGame(); if(g && d.key===g.key) return 'toda
 
 /* ================= login gate ================= */
 let HOSTONLY=false;
-function showGate(msg){
+function showGate(msg){ document.querySelectorAll('.hostcorner').forEach(x=>x.remove());
   $('app').style.display='none'; const w=$('gateWrap'); w.innerHTML=''; const c=el('div','card gate'); c.appendChild(el('div','tree','\uD83C\uDF84')); c.appendChild(el('h3',null,'Who are you?'));
   c.appendChild(el('div','dim','Type your full name and choose a 4-digit PIN. First time? Any PIN works. It becomes yours, so remember it.'));
   const l1=el('label',null,'Your full name'); const nm=el('input'); nm.type='text'; nm.id='gName'; nm.maxLength=40; nm.autocomplete='off'; nm.placeholder='e.g. Priya Raman'; nm.setAttribute('list','nameList'); const dl=el('datalist'); dl.id='nameList'; ROSTER.slice().sort().forEach(n=>{ const o=el('option'); o.value=n; dl.appendChild(o); });
@@ -401,7 +403,7 @@ function showGate(msg){
   const go=async()=>{ m.textContent=''; if(nm.value.trim().length<2||!/^[0-9]{4}$/.test(pin.value)){ m.textContent='Enter your name and 4 digits.'; return; } b.disabled=true;
     try{ const real=await API.login(nm.value,pin.value); ME={name:real,pin:pin.value}; saveLogin(); enterApp(); } catch(e){ m.textContent=e.message; b.disabled=false; } };
   b.onclick=go; pin.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); }); nm.addEventListener('keydown',e=>{ if(e.key==='Enter') pin.focus(); });
-  [l1,nm,dl,l2,pin,b,m].forEach(x=>c.appendChild(x)); const rb=el('button','btn ghost','\uD83D\uDCDC Read the rules'); rb.style.marginTop='12px'; rb.onclick=showRules; c.appendChild(rb); if(location.hash==='#host'){ const hb=el('button','btn','\uD83C\uDF85 Host page (no player)'); hb.style.marginTop='12px'; hb.onclick=()=>{ HOSTONLY=true; ME={name:'Host',pin:''}; document.body.classList.add('hostonly'); enterApp(); setTimeout(()=>document.querySelector('[data-p=host]').click(),60); }; c.appendChild(hb); } if(!LIVE){ const dm=el('button','btn ghost','Just try the games (no score)'); dm.style.marginTop='12px'; dm.style.marginLeft='8px'; dm.onclick=()=>{ demo=true; ME={name:'Guest',pin:''}; enterApp(); }; c.appendChild(dm); }
+  [l1,nm,dl,l2,pin,b,m].forEach(x=>c.appendChild(x)); const rb=el('button','btn ghost','\uD83D\uDCDC Read the rules'); rb.style.marginTop='12px'; rb.onclick=showRules; c.appendChild(rb); if(location.hash==='#host'){ const hb=el('button','hostcorner','\uD83C\uDF85'); hb.title='Host page'; hb.setAttribute('aria-label','Host page'); hb.onclick=()=>{ HOSTONLY=true; ME={name:'Host',pin:''}; document.body.classList.add('hostonly'); enterApp(); setTimeout(()=>document.querySelector('[data-p=host]').click(),60); }; document.body.appendChild(hb); } if(!LIVE){ const dm=el('button','btn ghost','Just try the games (no score)'); dm.style.marginTop='12px'; dm.style.marginLeft='8px'; dm.onclick=()=>{ demo=true; ME={name:'Guest',pin:''}; enterApp(); }; c.appendChild(dm); }
   w.appendChild(c);
 }
 function enterApp(){ try{ new Image().src=HUNT.img; }catch(e){} $('gateWrap').innerHTML=''; $('app').style.display=''; document.body.classList.add('inapp'); $('rulesBtn').onclick=showRules; if (location.hash==='#host') $('hostTab').style.display=''; splashDone=false; refresh(); if(!window.__poll) window.__poll=setInterval(()=>{ if($('todayBody').dataset.live!=='1' && !$('ov').classList.contains('show')) refresh(); },20000); }

@@ -270,9 +270,9 @@ const SUPABASE_ANON_KEY = (window.SPR_CONFIG && window.SPR_CONFIG.key) || '';
 const SPOT_SECONDS = window.__SPOT || 45;
 const DAYS = [
   {key:'hunt',  date:'2026-12-16', title:'Spot the Difference',  icon:'\ud83d\udc40', blurb:'Find all 10 differences between the two pictures in '+SPOT_SECONDS+' seconds. Every difference you find is worth 10 coins.', limit:SPOT_SECONDS, openAt:Date.parse('2026-12-16T18:00:00+05:30')},
-  {key:'cross', date:'2026-12-17', title:'Christmas Crossword',  icon:'\u270f\ufe0f', blurb:'Fill in every square of the crossword.'},
+  {key:'ws',    date:'2026-12-17', title:'New Year Word Search', icon:'\ud83c\udf86', blurb:'Find all nine New Year words in the grid.'},
   {key:'jig',   date:'2026-12-18', title:'Jigsaw',               icon:'\ud83e\udde9', blurb:'Rebuild the shuffled Christmas picture.'},
-  {key:'ws',    date:'2026-12-21', title:'New Year Word Search', icon:'\ud83c\udf86', blurb:'Find all nine New Year words in the grid.'},
+  {key:'cross', date:'2026-12-21', title:'Christmas Crossword',  icon:'\u270f\ufe0f', blurb:'Fill in every square of the crossword.'},
   {key:'match', date:'2026-12-22', title:"Santa's Match-Up",     icon:'\ud83c\udccf', blurb:'Match all ten pairs of Christmas cards.'}];
 DAYS.forEach(d=>{ if(!d.openAt) d.openAt=Date.parse(d.date+'T18:00:00+05:30'); const n=new Date(Date.parse(d.date+'T12:00:00Z')+86400000).toISOString().slice(0,10); d.closeAt=Date.parse(n+'T12:00:00+05:30'); });
 const BOARD_HIDE_FROM = Date.parse('2026-12-22T00:00:00+05:30'), BOARD_REVEAL = Date.parse('2026-12-23T12:00:00+05:30');
@@ -411,7 +411,7 @@ function setBoardTab(){ const bt=document.querySelector('[data-p=board] .ti'); i
 function renderBanner(){ const b=$('banner'); const st=standings().find(s=>s.id===ME.name); b.innerHTML=''; b.classList.add('hud');
   b.appendChild(el('div','avatar',(ME.name.trim()[0]||'?').toUpperCase())); const who=el('div','who'); who.appendChild(el('div','wname',ME.name)); who.appendChild(el('div','wsub',demo?'Demo':(st?(st.done+' of '+DAYS.length+' games played'):'Ready to play'))); b.appendChild(who);
   b.appendChild(el('div','coinpill','\uD83E\uDE99 '+(boardHidden()?'?':(st?st.total:0))));
-  const out=el('button','swbtn','Switch'); out.title='Switch player'; out.onclick=()=>{ clearLogin(); ME=null; demo=false; stopGame(); document.body.classList.remove('inapp'); showGate(); }; b.appendChild(out);
+  const out=el('button','swbtn','Switch'); out.title='Switch player'; out.onclick=()=>{ clearLogin(); ME=null; demo=false; stopGame(); document.body.classList.remove('inapp'); showGate(); }; if(TESTKEY||location.hash==='#host') b.appendChild(out);
   const row=el('div','hudrow'); if(demo) row.appendChild(el('span','chip today','DEMO: nothing is saved')); if(TESTKEY) row.appendChild(el('span','chip today','TEST MODE: '+todayGame().title)); if(!LIVE) row.appendChild(el('span','chip','Preview mode: scores are not shared')); if(errMsg) row.appendChild(el('span','chip miss',errMsg)); if(row.childNodes.length) b.appendChild(row); }
 const revealed = d => demo || qs.has('reveal') || Date.now()>=d.openAt || (window.__TODAY && d.date<=window.__TODAY) || (TESTKEY && todayGame() && todayGame().key===d.key);
 const ico = d => revealed(d) ? d.icon : '\uD83C\uDF81';
@@ -611,9 +611,9 @@ GAMES.hunt = (stage, ctx) => {
 /* ================= eggnog Santa ================= */
 const EGG_LINES=[
   "Santa is on his third eggnog. Put your feet up and come back {next} at 6 PM for more fun!",
-  "Crossword conquered! Santa says your brain deserves eggnog too. See you {next} at 6 PM!",
-  "Every piece in place. Santa is slurping his eggnog and the elves are practising for {next} at 6 PM!",
   "Words found, eggnog poured. Santa is napping now. Wake him up {next} at 6 PM!",
+  "Every piece in place. Santa is slurping his eggnog and the elves are practising for {next} at 6 PM!",
+  "Crossword conquered! Santa says your brain deserves eggnog too. See you {next} at 6 PM!",
   "That's a wrap on the games! Santa is on his fifth eggnog and the Nice List stays secret until the live finale on {next}. See you there!"];
 function eggCard(g){
   const i=DAYS.findIndex(d=>d.key===g.key); const nx=DAYS[i+1]; const nextTxt=nx?niceDate(nx.date):'Wed 23 Dec';

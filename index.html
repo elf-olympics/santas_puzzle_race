@@ -275,7 +275,7 @@ const SPOT_SECONDS = window.__SPOT || 45;
 const JIG_SECONDS = window.__JIG || 30;
 const DAYS = [
   {key:'hunt',  date:'2026-12-16', title:'Spot the Difference',  icon:'\ud83d\udc40', blurb:'Find all 10 differences between the two pictures in '+SPOT_SECONDS+' seconds. Every difference you find is worth 10 coins.', limit:SPOT_SECONDS, openAt:Date.parse('2026-12-16T18:00:00+05:30')},
-  {key:'ws',    date:'2026-12-17', title:'Christmas & New Year Word Search', icon:'\ud83c\udf86', blurb:'Find all 12 hidden words, Christmas and New Year, in the grid. Tap the first letter of a word, then its last letter.'},
+  {key:'ws',    date:'2026-12-17', title:'Christmas & New Year Word Search', icon:'\ud83c\udf86', blurb:'12 Christmas and New Year words are hidden in the grid. Tap the first letter of a word, then its last letter.'},
   {key:'jig',   date:'2026-12-18', title:'Catch the Gifts',      icon:'\ud83c\udf81', blurb:'Tap the falling gifts and dodge the coal. You get '+JIG_SECONDS+' seconds. Every gift you catch earns coins.', limit:JIG_SECONDS},
   {key:'cross', date:'2026-12-21', title:'Fun Crossword',        icon:'\u270f\ufe0f', blurb:'Fill in every square of this just-for-fun crossword.'},
   {key:'match', date:'2026-12-22', title:"Santa's Match-Up",     icon:'\ud83c\udccf', blurb:'Match all ten pairs of Christmas cards.'}];
@@ -575,22 +575,22 @@ GAMES.ws = (stage, ctx) => {
         let fit=true; for(let i=0;i<w.length;i++){ const ch=grid[r+d[0]*i][c+d[1]*i]; if (ch&&ch!==w[i]){fit=false;break;} } if(!fit) continue; for(let i=0;i<w.length;i++) grid[r+d[0]*i][c+d[1]*i]=w[i]; pos[w]=[r,c,er,ec]; placed=true; }
       if (!placed){ ok=false; break; } } if (ok) break; }
   const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ'; for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(!grid[r][c]) grid[r][c]=L[Math.floor(rnd()*26)];
-  const g=el('div','ws'); g.style.gridTemplateColumns='repeat('+N+',1fr)'; stage.appendChild(g); const wl=el('div','words'); stage.appendChild(wl); const cellEls=[]; let start=null; const found=new Set(), wd={};
+  const g=el('div','ws'); g.style.gridTemplateColumns='repeat('+N+',1fr)'; stage.appendChild(g); const wl=el('div','words'); /* word list is hidden on purpose: players only see how many words are hidden */ const cellEls=[]; let start=null; const found=new Set(), wd={};
   for(let r=0;r<N;r++){ cellEls.push([]); for(let c=0;c<N;c++){ const d=el('div','wc',grid[r][c]); d.onclick=()=>click(r,c); g.appendChild(d); cellEls[r].push(d); } }
-  WORDS.forEach(w=>{ wd[w]=el('span','wd',w); wl.appendChild(wd[w]); }); ctx.stat('Found 0 / '+WORDS.length);
+  WORDS.forEach(w=>{ wd[w]=el('span','wd',w); wl.appendChild(wd[w]); }); ctx.stat('Found 0 of '+WORDS.length+' hidden words');
   const clearSel=()=>{ g.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); };
   const lineOf=(r1,c1,r2,c2)=>{ if (!(r1===r2||c1===c2||Math.abs(r2-r1)===Math.abs(c2-c1))) return null; const dr=Math.sign(r2-r1), dc=Math.sign(c2-c1), n=Math.max(Math.abs(r2-r1),Math.abs(c2-c1)); const ln=[]; for(let i=0;i<=n;i++) ln.push([r1+dr*i,c1+dc*i]); return ln; };
   function attempt(r1,c1,r2,c2){ const ln=lineOf(r1,c1,r2,c2); if (!ln||ln.length<2) return; const txt=ln.map(p=>grid[p[0]][p[1]]).join(''), rev=txt.split('').reverse().join(''); const w=WORDS.find(x=>!found.has(x)&&(x===txt||x===rev)); if (!w) return;
-    found.add(w); ln.forEach(p=>cellEls[p[0]][p[1]].classList.add('found')); wd[w].classList.add('found'); ctx.stat('Found '+found.size+' / '+WORDS.length); if (found.size===WORDS.length) ctx.done('found all '+WORDS.length+' words'); }
+    found.add(w); ln.forEach(p=>cellEls[p[0]][p[1]].classList.add('found')); wd[w].classList.add('found'); ctx.stat('Found '+found.size+' of '+WORDS.length+' hidden words'); if (found.size===WORDS.length) ctx.done('found all '+WORDS.length+' words'); }
   function click(r,c){ if (!start){ start=[r,c]; cellEls[r][c].classList.add('start'); return; } const [r1,c1]=start; cellEls[r1][c1].classList.remove('start'); start=null; if (r1===r&&c1===c) return; attempt(r1,c1,r,c); }
   /* drag: press on the first letter, slide to the last letter, let go */
   let drag=null, moved=false, lastDrag=0; const cellAt=(x,y)=>{ const e=document.elementFromPoint(x,y); if(!e||!e.classList||!e.classList.contains('wc')) return null; const i=Array.prototype.indexOf.call(g.children,e); return [Math.floor(i/N), i%N]; };
   g.addEventListener('pointerdown',e=>{ const c=cellAt(e.clientX,e.clientY); if(!c) return; drag=c; moved=false; });
   g.addEventListener('pointermove',e=>{ if(!drag) return; const c=cellAt(e.clientX,e.clientY); if(!c) return; if(c[0]===drag[0]&&c[1]===drag[1]&&!moved) return; moved=true; clearSel(); const ln=lineOf(drag[0],drag[1],c[0],c[1]); if(ln) ln.forEach(p=>cellEls[p[0]][p[1]].classList.add('sel')); });
   const endDrag=e=>{ if(!drag) return; const c=cellAt(e.clientX,e.clientY); clearSel(); const d=drag; drag=null; if(moved&&c&&(c[0]!==d[0]||c[1]!==d[1])){ lastDrag=Date.now(); if(start){ cellEls[start[0]][start[1]].classList.remove('start'); start=null; } attempt(d[0],d[1],c[0],c[1]); } };
-  g.addEventListener('pointerup',endDrag); g.addEventListener('pointercancel',()=>{ drag=null; clearSel(); });
+  g.addEventListener('touchmove',e=>{ if(drag) e.preventDefault(); },{passive:false}); g.addEventListener('pointerup',endDrag); g.addEventListener('pointercancel',()=>{ drag=null; clearSel(); });
   g.querySelectorAll('.wc').forEach((d,i)=>{ d.onclick=()=>{ if(Date.now()-lastDrag<300) return; click(Math.floor(i/N),i%N); }; });
-  stage.appendChild(el('div','dim','How to play: tap the first letter of a word, then tap its last letter. Or press on the first letter and slide to the last one. Words run across, down or diagonally down.'));
+  stage.appendChild(el('div','dim','12 words are hidden in the grid. Tap the first letter of a word, then tap its last letter. Or press on the first letter and slide to the last one. Words read across, down or diagonally down.'));
   window.__ws={pos,N};
 };
 
@@ -667,7 +667,7 @@ function buildRules(p){
    'The clock runs on the server from the moment you press Start. Closing the page does not stop it.',
    'Spot the Difference: you get '+SPOT_SECONDS+' seconds and the game ends the moment the timer hits 0. Every difference you find is worth 10 coins. A wrong tap costs '+PTS.wrongTapSecs+' seconds off the clock.',
    'Catch the Gifts: you get '+JIG_SECONDS+' seconds to tap falling gifts. Golden gifts count 3, a lump of coal takes away 2. Catch enough gifts to earn the full '+PTS.full+' coins, otherwise you earn a share of them.',
-   'Word Search: tap the first letter of a word, then tap its last letter (or press on the first letter and slide to the last one). Words run across, down or diagonally down. Find all 12 to earn '+PTS.full+' coins.',
+   'Word Search: tap the first letter of a word, then tap its last letter (or press on the first letter and slide to the last one). Words run across, down or diagonally down. The words are not listed, so you only know how many are hidden (12). Find them all to earn '+PTS.full+' coins.',
    'Crossword: fill in every square to earn '+PTS.full+' coins.',
    'Match-Up: match all pairs to earn '+PTS.full+' coins.',
    'Playing every day pays: +'+PTS.play+' coins for each day you play, and a +'+PTS.streakBonus+' coin bonus if you play all five days.',

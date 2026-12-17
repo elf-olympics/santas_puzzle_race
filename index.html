@@ -237,7 +237,7 @@
   .pblock{width:100%;border-radius:12px 12px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-family:var(--display);font-weight:800;font-size:26px;color:rgba(0,0,0,.45);} .p1 .pblock{height:92px;background:linear-gradient(180deg,#ffe27a,#d99a1c);} .p2 .pblock{height:66px;background:linear-gradient(180deg,#e8eef4,#9fb0bf);} .p3 .pblock{height:48px;background:linear-gradient(180deg,#f0b27a,#b4692a);}
   .pcol.me .pname{color:#ffd873;text-decoration:underline;}
   .blist{text-align:left;} .lrow2{display:flex;align-items:center;gap:10px;padding:9px 12px;margin-top:7px;border-radius:12px;background:rgba(0,0,0,.22);border:2px solid #2b4a37;} .lrow2.me{border-color:var(--gold);background:rgba(242,193,78,.1);}
-  .lrank{width:30px;height:30px;border-radius:50%;background:#26402f;border:2px solid #3f6a51;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:14px;} .lname{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .lcoin{font-family:var(--display);font-weight:800;color:var(--gold);}
+  .lrank{width:30px;height:30px;border-radius:50%;background:#26402f;border:2px solid #3f6a51;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:14px;} .lbname{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .lcoin{font-family:var(--display);font-weight:800;color:var(--gold);}
   @media (max-width:420px){ .rulesbtn .rt{display:none;} .rulesbtn{padding:7px 10px;} .coinpill{font-size:16px;padding:5px 11px;} .swbtn{padding:5px 7px;} }
 </style>
 </head>
@@ -655,7 +655,7 @@ function renderBoard(){
   let rank=0,prev=null; const rows=st.map((s,i)=>{ if(s.total!==prev){ rank=i+1; prev=s.total; } return {s,rank}; });
   const pod=$('podium'); pod.innerHTML=''; const top=rows.slice(0,3); const order=top.length===3?[top[1],top[0],top[2]]:(top.length===2?[top[1],top[0]]:top);
   order.forEach(r=>{ const col=el('div','pcol p'+Math.min(r.rank,3)+(r.s.id===ME.name?' me':'')); const m=el('div','pmedal'); m.innerHTML=medalSVG(r.rank,r.rank===1?74:58); col.appendChild(m); col.appendChild(el('div','pname',r.s.id)); col.appendChild(el('div','pcoin',r.s.total+' \uD83E\uDE99')); col.appendChild(el('div','pblock',String(r.rank))); pod.appendChild(col); });
-  const list=$('boardList'); list.innerHTML=''; rows.slice(top.length).forEach(r=>{ const row=el('div','lrow2'+(r.s.id===ME.name?' me':'')); row.appendChild(el('div','lrank',String(r.rank))); row.appendChild(el('div','lname',r.s.id)); row.appendChild(el('div','lcoin',r.s.total+' \uD83E\uDE99')); list.appendChild(row); });
+  const list=$('boardList'); list.innerHTML=''; rows.slice(top.length).forEach(r=>{ const row=el('div','lrow2'+(r.s.id===ME.name?' me':'')); row.appendChild(el('div','lrank',String(r.rank))); row.appendChild(el('div','lbname',r.s.id)); row.appendChild(el('div','lcoin',r.s.total+' \uD83E\uDE99')); list.appendChild(row); });
 }
 
 /* ================= rules ================= */

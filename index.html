@@ -273,12 +273,13 @@ const SUPABASE_ANON_KEY = (window.SPR_CONFIG && window.SPR_CONFIG.key) || '';
 /* ================= config ================= */
 const SPOT_SECONDS = window.__SPOT || 45;
 const JIG_SECONDS = window.__JIG || 30;
+const MATCH_SECONDS = window.__MATCH || 45;
 const DAYS = [
   {key:'hunt',  date:'2026-12-16', title:'Spot the Difference',  icon:'\ud83d\udc40', blurb:'Find all 10 differences between the two pictures in '+SPOT_SECONDS+' seconds. Every difference you find is worth 10 coins.', limit:SPOT_SECONDS, openAt:Date.parse('2026-12-16T18:00:00+05:30')},
   {key:'ws',    date:'2026-12-17', title:'Christmas & New Year Word Search', icon:'\ud83c\udf86', blurb:'12 Christmas and New Year words are hidden in the grid. Tap the first letter of a word, then its last letter.'},
   {key:'jig',   date:'2026-12-18', title:'Catch the Gifts',      icon:'\ud83c\udf81', blurb:'Tap the falling gifts and dodge the bombs and decoys. You get '+JIG_SECONDS+' seconds. Every gift you catch earns coins.', limit:JIG_SECONDS},
   {key:'cross', date:'2026-12-21', title:'Fun Crossword',        icon:'\u270f\ufe0f', blurb:'Fill in every square of this just-for-fun crossword.'},
-  {key:'match', date:'2026-12-22', title:"Santa's Match-Up",     icon:'\ud83c\udccf', blurb:'Match all ten pairs of Christmas cards.'}];
+  {key:'match', date:'2026-12-22', title:"Santa's Match-Up",     icon:'\ud83c\udccf', blurb:'Match all ten pairs of Christmas cards in '+MATCH_SECONDS+' seconds. Every pair you match earns coins.', limit:MATCH_SECONDS}];
 DAYS.forEach(d=>{ if(!d.openAt) d.openAt=Date.parse(d.date+'T18:00:00+05:30'); const n=new Date(Date.parse(d.date+'T12:00:00Z')+86400000).toISOString().slice(0,10); d.closeAt=Date.parse(n+'T12:00:00+05:30'); });
 const BOARD_HIDE_FROM = Date.parse('2026-12-22T00:00:00+05:30'), BOARD_REVEAL = Date.parse('2026-12-23T12:00:00+05:30');
 const PTS = { full:100, play:50, streakBonus:100, note:5, live:2, wrongTapSecs:3 };
@@ -379,7 +380,7 @@ async function refresh(){
 }
 
 /* ================= scoring ================= */
-const foundOf = detail => { const m=/(?:found|placed|caught) (\d+) of (\d+)/i.exec(detail||''); if(m) return {f:Number(m[1]),n:Number(m[2])}; const a=/(?:found|caught) all (\d+)/i.exec(detail||''); if(a) return {f:Number(a[1]),n:Number(a[1])}; return null; };
+const foundOf = detail => { const m=/(?:found|placed|caught|matched) (\d+) of (\d+)/i.exec(detail||''); if(m) return {f:Number(m[1]),n:Number(m[2])}; const a=/(?:found|caught) all (\d+)/i.exec(detail||''); if(a) return {f:Number(a[1]),n:Number(a[1])}; return null; };
 const runCoins = (key, detail) => { const x=foundOf(detail); if(x) return Math.round(PTS.full*x.f/x.n); return key==='hunt'?0:PTS.full; };
 function standings(){
   const ids=[...new Set(Object.keys(SCORES).concat(Object.keys(AWARDS)))]; const res={};
@@ -447,11 +448,11 @@ function coinScene(before,total,gain,lineTxt){
   return sc;
 }
 function showFinish(g, secs, detail){
-  const st=standings().find(s=>s.id===ME.name); const day=st&&st.days[g.key]; const next=DAYS.find(d=>d.date>g.date); const fo=(g.key==='hunt'||g.key==='jig')?foundOf(detail):null;
+  const st=standings().find(s=>s.id===ME.name); const day=st&&st.days[g.key]; const next=DAYS.find(d=>d.date>g.date); const fo=(g.key==='hunt'||g.key==='jig'||g.key==='match')?foundOf(detail):null;
   const gain=(day?day.coins:0)+PTS.play; const total=st?st.total:gain; const before=Math.max(0,total-gain); const hid=boardHidden();
-  const line=(fo&&day?(day.coins+' for '+fo.f+' of '+fo.n+(g.key==='jig'?' gifts':' found')):(day?day.coins+' for finishing':''))+' + '+PTS.play+' for playing';
+  const line=(fo&&day?(day.coins+' for '+fo.f+' of '+fo.n+(g.key==='jig'?' gifts':g.key==='match'?' pairs':' found')):(day?day.coins+' for finishing':''))+' + '+PTS.play+' for playing';
   overlay(box=>{ box.appendChild(el('div','small','Day '+dayNo(g)+' complete')); box.appendChild(el('h2',null,'Ho ho ho, '+ME.name.split(' ')[0]+'!'));
-    if(fo){ box.appendChild(el('div','bigtime',fo.f+' / '+fo.n)); box.appendChild(el('div','row',(g.key==='jig'?'gifts caught':'differences found')+(detail&&/wrong tap/.test(detail)?' ('+/\((.*?)\)/.exec(detail)[1]+')':''))); }
+    if(fo){ box.appendChild(el('div','bigtime',fo.f+' / '+fo.n)); box.appendChild(el('div','row',(g.key==='jig'?'gifts caught':g.key==='match'?'pairs matched':'differences found')+(detail&&/wrong tap/.test(detail)?' ('+/\((.*?)\)/.exec(detail)[1]+')':''))); }
     else { box.appendChild(el('div','gicon','\uD83C\uDF85')); box.appendChild(el('div','bigtime',fmt(day?day.secs:secs))); }
     if(hid){ box.appendChild(el('div','row','Your result is in! Coins and the leaderboard are a secret until the live finale on Wed 23 Dec.')); }
     else { box.appendChild(coinScene(before,total,gain,line)); }
@@ -469,7 +470,7 @@ function renderToday(){
   if(!demo && !qs.has('open') && !TESTKEY && g.openAt && Date.now()<g.openAt){ const c=el('div','card done-card'); c.appendChild(el('div',null,'\uD83C\uDF81')); c.appendChild(el('h3',null,'Opens at '+new Date(g.openAt).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST')); const tt=el('div','t'); c.appendChild(tt); c.appendChild(el('div','dim','Hang tight. The game unlocks by itself when the countdown ends.')); body.appendChild(c);
     const upd=()=>{ const ms=g.openAt-Date.now(); if(ms<=0){ clearInterval(window.__lockIv); window.__lockIv=null; renderToday(); return; } const s=Math.ceil(ms/1000); tt.textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60); }; window.__lockIv=setInterval(upd,1000); upd(); return; }
   const mine=!demo && SCORES[ME.name] && SCORES[ME.name].days[g.key];
-  if(mine){ const c=el('div','card done-card'); c.appendChild(el('div',null,'\ud83c\udf81')); c.appendChild(el('h3',null,'You finished!')); { const fo=(g.key==='hunt'||g.key==='jig')?foundOf(mine.detail):null; c.appendChild(el('div','t',fo?(fo.f+' / '+fo.n+(g.key==='jig'?' gifts':' found')):fmt(mine.secs))); }
+  if(mine){ const c=el('div','card done-card'); c.appendChild(el('div',null,'\ud83c\udf81')); c.appendChild(el('h3',null,'You finished!')); { const fo=(g.key==='hunt'||g.key==='jig'||g.key==='match')?foundOf(mine.detail):null; c.appendChild(el('div','t',fo?(fo.f+' / '+fo.n+(g.key==='jig'?' gifts':g.key==='match'?' pairs':' found')):fmt(mine.secs))); }
     c.appendChild(el('div','dim',boardHidden()?'Coins are a secret until the live finale on Wed 23 Dec!':'Check the leaderboard to see how many coins you have.')); body.appendChild(c); body.appendChild(eggCard(g)); return; }
   const running=!demo && RUNS.find(r=>r.player===ME.name && r.day===g.key && !r.finished_at);
   const begin=async()=>{ body.dataset.live='1'; try{ const res=demo?{elapsed:0}:await API.startRun(ME.name,ME.pin,g.key); if(res.finished){ body.dataset.live='0'; await refresh(); return; } startGame(g,res.elapsed||0,body); }
@@ -612,6 +613,7 @@ GAMES.match = (stage, ctx) => {
     d.onclick=()=>{ if (lock||d.classList.contains('flip')||d.classList.contains('done')) return; d.classList.add('flip'); open.push([i,d]);
       if (open.length===2){ moves++; ctx.stat('Moves: '+moves); const [a,b]=open; if (cards[a[0]]===cards[b[0]]){ a[1].classList.add('done'); b[1].classList.add('done'); a[1].classList.remove('flip'); b[1].classList.remove('flip'); open=[]; matched++; if (matched===EM.length) setTimeout(()=>ctx.done('matched all pairs in '+moves+' moves'),500); }
         else { lock=true; setTimeout(()=>{ a[1].classList.remove('flip'); b[1].classList.remove('flip'); open=[]; lock=false; },800); } } }; g.appendChild(d); });
+  ctx.onTime=()=>{ if(matched===EM.length) return; lock=true; ctx.done('matched '+matched+' of '+EM.length+' pairs, time up',0); };
 };
 
 
@@ -680,7 +682,7 @@ function buildRules(p){
    'Catch the Gifts: you get '+JIG_SECONDS+' seconds to tap falling gifts. Golden gifts count 3, a bomb takes away 2 and a decoy (a sock, mitten or candy) takes away 1. Bombs often fall together with gifts. Everything falls faster as the clock runs down, and after every 10 points even more things fall at once. Catch enough gifts to earn the full '+PTS.full+' coins, otherwise you earn a share of them.',
    'Word Search: tap the first letter of a word, then tap its last letter (or press on the first letter and slide to the last one). Words run across, down or diagonally down. The words are not listed, so you only know how many are hidden (12). Find them all to earn '+PTS.full+' coins.',
    'Crossword: fill in every square to earn '+PTS.full+' coins.',
-   'Match-Up: match all pairs to earn '+PTS.full+' coins.',
+   'Match-Up: you get '+MATCH_SECONDS+' seconds to match the ten pairs of cards. Match them all to earn '+PTS.full+' coins, otherwise you earn a share of them for each pair you matched.',
    'Playing every day pays: +'+PTS.play+' coins for each day you play, and a +'+PTS.streakBonus+' coin bonus if you play all five days.',
    'The host adds +'+PTS.note+' coins for sending your Secret Santa note.',
    'The leaderboard shows your name and coins. It appears after you finish the day\'s game, is hidden from Tue 22 Dec, and is revealed at the live finale on Wed 23 Dec.',

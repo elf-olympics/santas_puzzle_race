@@ -240,6 +240,7 @@
   .lrank{width:30px;height:30px;border-radius:50%;background:#26402f;border:2px solid #3f6a51;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:14px;} .lbname{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .lcoin{font-family:var(--display);font-weight:800;color:var(--gold);}
   @media (max-width:420px){ .rulesbtn .rt{display:none;} .rulesbtn{padding:7px 10px;} .coinpill{font-size:16px;padding:5px 11px;} .swbtn{padding:5px 7px;} }
 </style>
+<style>.revmode .pcol{visibility:hidden;animation:none;} .revmode .pcol.shown{visibility:visible;animation:none;} .revmode .pcol.popnow{visibility:visible;animation:pup .8s cubic-bezier(.2,1.4,.4,1) both;} .revhide{display:none;} .revbar{text-align:center;margin:14px 0 6px;}</style>
 </head>
 <body>
 <script src="config.js"></script>
@@ -255,7 +256,7 @@
     <div class="tabs" id="tabs">
       <button class="tab active" data-p="today"><span class="ti">&#x1F3AE;</span><span class="tl">Play</span></button>
       <button class="tab" data-p="board"><span class="ti">&#x1F3C6;</span><span class="tl">Leaderboard</span></button>
-      <button class="tab" data-p="host" id="hostTab" style="display:none"><span class="ti">&#x1F385;</span><span class="tl">Host</span></button>
+      <button class="tab" data-p="host" id="hostTab" style="display:none"><span class="ti">&#x1F385;</span><span class="tl">Host</span></button><button class="tab" id="finTab" style="display:none" onclick="location.href='finale.html'"><span class="ti">&#x1F3AC;</span><span class="tl">Finale</span></button>
     </div>
     <div class="panel active" id="p-today"><div id="chips" class="chips"></div><div id="todayBody"></div></div>
     <div class="panel" id="p-board"><div id="boardLock"></div><div id="eggSlot"></div><div class="card boardcard"><div class="lbl">Leaderboard</div><div class="dim" id="boardNote"></div><div id="podium" class="podium"></div><div id="boardList" class="blist"></div></div></div>
@@ -391,7 +392,7 @@ function standings(){
 }
 const TESTKEY = qs.get('test');
 const todayGame = () => { if(TESTKEY) return DAYS.find(d=>d.key===TESTKEY)||DAYS[Number(TESTKEY)-1]||DAYS[0]; if(window.__TODAY) return DAYS.find(d=>d.date===window.__TODAY); const n=Date.now(); return DAYS.find(d=>n>=d.openAt&&n<d.closeAt) || DAYS.find(d=>d.date===todayStr()&&n<d.openAt); };
-const boardHidden = () => { if(qs.has('reveal')||HOSTPASS) return false; if(TESTKEY) return todayGame().key==='match'; const n=Date.now(); return n>=BOARD_HIDE_FROM && n<BOARD_REVEAL; };
+const boardHidden = () => { if(qs.has('reveal')||qs.has('sample')||HOSTPASS) return false; if(TESTKEY) return todayGame().key==='match'; const n=Date.now(); return n>=BOARD_HIDE_FROM && n<BOARD_REVEAL; };
 const dayNo = g => DAYS.findIndex(d=>d.key===g.key)+1;
 const dayState = d => { const g=todayGame(); if(g && d.key===g.key) return 'today'; if(g) return DAYS.indexOf(d)>DAYS.indexOf(g)?'future':'past'; if(window.__TODAY) return d.date>todayStr()?'future':'past'; return Date.now()<d.openAt?'future':'past'; };
 
@@ -406,10 +407,10 @@ function showGate(msg){ document.querySelectorAll('.hostcorner').forEach(x=>x.re
   const go=async()=>{ m.textContent=''; if(nm.value.trim().length<2||!/^[0-9]{4}$/.test(pin.value)){ m.textContent='Enter your name and 4 digits.'; return; } b.disabled=true;
     try{ const real=await API.login(nm.value,pin.value); ME={name:real,pin:pin.value}; saveLogin(); enterApp(); } catch(e){ m.textContent=e.message; b.disabled=false; } };
   b.onclick=go; pin.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); }); nm.addEventListener('keydown',e=>{ if(e.key==='Enter') pin.focus(); });
-  [l1,nm,dl,l2,pin,b,m].forEach(x=>c.appendChild(x)); const rb=el('button','btn ghost','\uD83D\uDCDC Read the rules'); rb.style.marginTop='12px'; rb.onclick=showRules; c.appendChild(rb); if(location.hash==='#host'){ const hb=el('button','hostcorner','\uD83C\uDF85'); hb.title='Host page'; hb.setAttribute('aria-label','Host page'); hb.onclick=()=>{ HOSTONLY=true; ME={name:'Host',pin:''}; document.body.classList.add('hostonly'); enterApp(); setTimeout(()=>document.querySelector('[data-p=host]').click(),60); }; document.body.appendChild(hb); } if(!LIVE){ const dm=el('button','btn ghost','Just try the games (no score)'); dm.style.marginTop='12px'; dm.style.marginLeft='8px'; dm.onclick=()=>{ demo=true; ME={name:'Guest',pin:''}; enterApp(); }; c.appendChild(dm); }
+  [l1,nm,dl,l2,pin,b,m].forEach(x=>c.appendChild(x)); const rb=el('button','btn ghost','\uD83D\uDCDC Read the rules'); rb.style.marginTop='12px'; rb.onclick=showRules; c.appendChild(rb); if(location.hash==='#host'){ const hb=el('button','hostcorner','\uD83C\uDF85'); hb.title='Host page'; hb.setAttribute('aria-label','Host page'); hb.onclick=()=>{ HOSTONLY=true; ME={name:'Host',pin:''}; document.body.classList.add('hostonly'); enterApp(); setTimeout(()=>{document.querySelector('[data-p=host]').click(); if(qs.has('board')) document.querySelector('[data-p=board]').click();},60); }; document.body.appendChild(hb); if(qs.has('board')) setTimeout(()=>hb.click(),80); } if(!LIVE){ const dm=el('button','btn ghost','Just try the games (no score)'); dm.style.marginTop='12px'; dm.style.marginLeft='8px'; dm.onclick=()=>{ demo=true; ME={name:'Guest',pin:''}; enterApp(); }; c.appendChild(dm); }
   w.appendChild(c);
 }
-function enterApp(){ try{ new Image().src=HUNT.img; }catch(e){} $('gateWrap').innerHTML=''; $('app').style.display=''; document.body.classList.add('inapp'); $('rulesBtn').onclick=showRules; if (location.hash==='#host') $('hostTab').style.display=''; splashDone=false; refresh(); if(!window.__poll) window.__poll=setInterval(()=>{ if($('todayBody').dataset.live!=='1' && !$('ov').classList.contains('show')) refresh(); },20000); }
+function enterApp(){ try{ new Image().src=HUNT.img; }catch(e){} $('gateWrap').innerHTML=''; $('app').style.display=''; document.body.classList.add('inapp'); $('rulesBtn').onclick=showRules; if (location.hash==='#host') { $('hostTab').style.display='';$('finTab').style.display=''; } splashDone=false; refresh(); if(!window.__poll) window.__poll=setInterval(()=>{ if($('todayBody').dataset.live!=='1' && !$('ov').classList.contains('show')) refresh(); },20000); }
 
 /* ================= render ================= */
 let splashDone=false;
@@ -478,7 +479,7 @@ function renderToday(){
   if(running){ begin(); return; }
   const c=el('div','card startcard'); c.appendChild(el('div','dim',demo?'Demo mode: play freely. Nothing is recorded.':'Ready? One attempt per day. The more you find or solve, the more coins you earn.')); const row=el('div','bar'); row.style.marginTop='12px';
   const b=el('button','btn big','\u25b6 Start'); b.onclick=()=>{ b.disabled=true; begin(); }; row.appendChild(b); c.appendChild(row); body.appendChild(c);
-  if(!splashDone && !demo){ splashDone=true; showSplash(g,()=>{}); }
+  if(!splashDone && !demo && !qs.has('board')){ splashDone=true; showSplash(g,()=>{}); }
 }
 function startGame(g, elapsed0, body){
   body.dataset.live='1'; body.querySelectorAll('.startcard').forEach(x=>x.remove()); const startedAt=Date.now()-elapsed0*1000;
@@ -655,20 +656,34 @@ function eggCard(g){
 }
 
 /* ================= leaderboard ================= */
+const REV={step:0}; const SAMPLE=[['Elf Aarav',310],['Elf Meera',285],['Elf Kiran',260],['Elf Nisha',240],['Elf Rohan',215],['Elf Tara',190],['Elf Vikram',160],['Elf Zoya',120]].map(x=>({id:x[0],total:x[1]}));
 function renderBoard(){
   const bl=$('boardLock'), pb=$('p-board'); const hid=boardHidden(); bl.innerHTML='';
   setBoardTab();
-  const tg=todayGame(); const bypass=demo||qs.has('reveal')||HOSTPASS; const openNow=tg&&(TESTKEY||(Date.now()>=tg.openAt&&Date.now()<tg.closeAt)); const mineToday=tg&&SCORES[ME.name]&&SCORES[ME.name].days[tg.key];
+  const tg=todayGame(); const bypass=demo||qs.has('reveal')||qs.has('board')||qs.has('sample')||HOSTPASS; const openNow=tg&&(TESTKEY||(Date.now()>=tg.openAt&&Date.now()<tg.closeAt)); const mineToday=tg&&SCORES[ME.name]&&SCORES[ME.name].days[tg.key];
   const gated=!hid&&!bypass&&openNow&&!mineToday;
   pb.classList.toggle('hid',hid||gated);
   if(hid){ const c=el('div','card done-card'); c.appendChild(el('div',null,'\uD83E\uDD2B')); c.appendChild(el('h3',null,'The leaderboard is a secret')); c.appendChild(el('div','dim','Santa is counting the coins. The leaderboard is hidden now and will be revealed at the live finale on Wed 23 Dec.')); bl.appendChild(c); return; }
   if(gated){ const c=el('div','card done-card'); c.appendChild(el('div',null,'\uD83C\uDFC6')); c.appendChild(el('h3',null,'Finish today\'s game to see the leaderboard')); c.appendChild(el('div','dim','The leaderboard appears as soon as you finish today\'s game. Go on, the elves are waiting!')); bl.appendChild(c); return; }
-  const st=standings(); { const slot=$('eggSlot'); slot.innerHTML=''; if(mineToday) slot.appendChild(eggCard(tg)); }
-  $('boardNote').textContent=st.length?'Coins collected so far':'No one has played yet. Be the first!';
+  const st=qs.has('sample')?SAMPLE:standings(); { const slot=$('eggSlot'); slot.innerHTML=''; if(mineToday) slot.appendChild(eggCard(tg)); }
+  $('boardNote').textContent=qs.has('sample')?'SAMPLE DATA, for testing only':(st.length?'Coins collected so far':'No one has played yet. Be the first!');
   let rank=0,prev=null; const rows=st.map((s,i)=>{ if(s.total!==prev){ rank=i+1; prev=s.total; } return {s,rank}; });
   const pod=$('podium'); pod.innerHTML=''; const top=rows.slice(0,3); const order=top.length===3?[top[1],top[0],top[2]]:(top.length===2?[top[1],top[0]]:top);
-  order.forEach(r=>{ const col=el('div','pcol p'+Math.min(r.rank,3)+(r.s.id===ME.name?' me':'')); const m=el('div','pmedal'); m.innerHTML=medalSVG(r.rank,r.rank===1?74:58); col.appendChild(m); col.appendChild(el('div','pname',r.s.id)); col.appendChild(el('div','pcoin',r.s.total+' \uD83E\uDE99')); col.appendChild(el('div','pblock',String(r.rank))); pod.appendChild(col); });
+  order.forEach(r=>{ const col=el('div','pcol p'+Math.min(r.rank,3)+(r.s.id===ME.name?' me':'')); const m=el('div','pmedal'); m.innerHTML=medalSVG(r.rank,r.rank===1?74:58); col.appendChild(m); col.appendChild(el('div','pname',r.s.id)); col.appendChild(el('div','pcoin',r.s.total+' \uD83E\uDE99')); col.appendChild(el('div','pblock',String(r.rank))); col.dataset.idx=rows.indexOf(r); pod.appendChild(col); });
   const list=$('boardList'); list.innerHTML=''; rows.slice(top.length).forEach(r=>{ const row=el('div','lrow2'+(r.s.id===ME.name?' me':'')); row.appendChild(el('div','lrank',String(r.rank))); row.appendChild(el('div','lbname',r.s.id)); row.appendChild(el('div','lcoin',r.s.total+' \uD83E\uDE99')); list.appendChild(row); });
+  const oldBar=$('revBar'); if(oldBar) oldBar.remove(); pod.classList.remove('revmode'); list.classList.remove('revhide');
+  if((qs.has('board')||qs.has('sample')) && top.length){
+    pod.classList.add('revmode'); const n=top.length; const ORD=['1st','2nd','3rd'];
+    [...pod.children].forEach(col=>{ if(+col.dataset.idx>=n-REV.step) col.classList.add('shown'); });
+    if(REV.step<n) list.classList.add('revhide');
+    const bar=el('div','revbar'); bar.id='revBar'; pod.parentNode.insertBefore(bar,pod);
+    const draw=()=>{ bar.innerHTML='';
+      if(REV.step<n){ const idx=n-1-REV.step; const b=el('button','btn big','\uD83C\uDFC6 Reveal '+ORD[idx]+' place');
+        b.onclick=()=>{ const col=[...pod.children].find(c=>+c.dataset.idx===idx); if(col) col.classList.add('shown','popnow'); REV.step++; if(REV.step>=n){ list.classList.remove('revhide'); try{ FX.show(8000,true); }catch(e){} } draw(); };
+        bar.appendChild(b); }
+      else { const b=el('button','btn ghost','\u21BA Replay the reveal'); b.onclick=()=>{ REV.step=0; renderBoard(); }; bar.appendChild(b); } };
+    draw();
+  }
 }
 
 /* ================= rules ================= */
@@ -727,8 +742,8 @@ function reveal(kind){
 
 /* ================= boot ================= */
 $('rulesBtn').onclick=showRules;
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active')); b.classList.add('active'); $('p-'+b.dataset.p).classList.add('active'); if(b.dataset.p==='board') renderBoard(); if(b.dataset.p==='host') renderHost(); }));
-addEventListener('hashchange',()=>{ if(location.hash==='#host'){ $('hostTab').style.display=''; } });
+document.querySelectorAll('.tab[data-p]').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active')); b.classList.add('active'); $('p-'+b.dataset.p).classList.add('active'); if(b.dataset.p==='board') renderBoard(); if(b.dataset.p==='host') renderHost(); }));
+addEventListener('hashchange',()=>{ if(location.hash==='#host'){ $('hostTab').style.display='';$('finTab').style.display=''; } });
 /* ---------- landing ---------- */
 function buildLanding(){
   const L=$('landing'); const COLS=['#e5484d','#6fd08c','#f2c14e','#4aa8ff','#ff8a5c','#d77bff']; let h='<div class="stars" aria-hidden="true">';

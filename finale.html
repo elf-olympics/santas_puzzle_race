@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Coffee Connect - Christmas and New Year Edition</title>
+<style>
+  :root{--bg:#0d1a12;--panel:#15251a;--panel2:#1d3124;--line:#2f4a37;--gold:#f2c14e;--red:#e5484d;--green:#6fd08c;--text:#f6f3ea;--dim:#a2b8a8;
+    --display:Georgia,'Times New Roman',serif;--mono:'Courier New',ui-monospace,Menlo,monospace;}
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{color:var(--text);min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:17px;
+    background:radial-gradient(ellipse at 8% -10%,rgba(229,72,77,.22),transparent 55%),radial-gradient(ellipse at 95% 0%,rgba(111,208,140,.14),transparent 50%),var(--bg);}
+  body::before{content:"";display:block;height:7px;background:repeating-linear-gradient(135deg,var(--red) 0 14px,#f6f3ea 14px 28px);}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 18px 80px;position:relative;}
+  h1{font-family:var(--display);font-size:34px;margin:0;background:linear-gradient(90deg,#ff7a7e,var(--gold) 55%,var(--green));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{color:var(--dim);font-size:15px;margin:4px 0 14px;}
+  .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1;}
+  .snow i{position:absolute;top:-20px;color:#fff;opacity:.5;font-style:normal;animation:fall linear infinite;}
+  @keyframes fall{to{transform:translateY(105vh) translateX(30px);}}
+  .tabs{display:flex;gap:4px;margin-bottom:18px;border-bottom:1px solid var(--line);overflow-x:auto;position:relative;z-index:2;}
+  .tab{font-family:var(--mono);font-size:14px;background:transparent;border:none;color:var(--dim);padding:12px 4px;margin-right:20px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;}
+  .tab:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+  .tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+  .panel{display:none;} .panel.active{display:block;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 24px;margin-bottom:16px;position:relative;z-index:2;}
+  .card h3{font-family:var(--display);font-size:28px;margin:0 0 8px;}
+  .card h2{font-family:var(--display);font-size:30px;margin:0 0 8px;}
+  .dim{color:var(--dim);font-size:15.5px;line-height:1.55;}
+  .lbl{font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;margin:0 0 10px;}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px;}
+  .btn{padding:12px 22px;border:none;border-radius:6px;background:var(--gold);color:#1a1206;font-size:16px;font-weight:700;cursor:pointer;}
+  .btn.big{padding:16px 34px;font-size:19px;}
+  .btn:disabled{background:var(--line);color:var(--dim);cursor:not-allowed;}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--dim);font-weight:400;font-family:var(--mono);font-size:14px;}
+  .btn.ghost:hover{color:var(--text);border-color:var(--gold);}
+  .btn.green{background:var(--green);color:#10200f;} .btn.red{background:var(--red);color:#fff;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;position:relative;z-index:2;align-items:center;}
+  .chip{font-family:var(--mono);font-size:14px;border:1px solid var(--line);border-radius:999px;padding:6px 16px;color:var(--dim);background:transparent;cursor:pointer;}
+  .chip.cur{border-color:var(--gold);color:var(--gold);} .chip.done{border-color:var(--green);color:var(--green);}
+  .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0;}
+  .sus{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:14px 16px;transition:all .3s;}
+  .sus b{display:block;font-family:var(--display);font-size:20px;margin:6px 0 2px;}
+  .sus.out{opacity:.35;} .sus.win{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset;background:rgba(111,208,140,.12);}
+  .badge{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#1a1206;font-weight:800;align-items:center;justify-content:center;font-family:var(--display);font-size:18px;}
+  .clue{display:flex;gap:14px;align-items:center;background:var(--panel2);border-left:5px solid var(--gold);border-radius:6px;padding:14px 18px;margin:10px 0;animation:rise .45s both;font-size:19px;line-height:1.4;}
+  .clue .n{font-family:var(--display);font-size:30px;color:var(--gold);width:28px;flex:none;}
+  @keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  .votebox{text-align:center;border:2px dashed var(--gold);border-radius:10px;padding:20px;margin:14px 0;animation:rise .45s both;}
+  .votebox .big{font-family:var(--display);font-size:54px;color:var(--gold);line-height:1;}
+  .stamp{display:inline-block;font-family:var(--display);font-weight:900;letter-spacing:.12em;color:var(--red);border:4px solid var(--red);padding:2px 16px;border-radius:6px;transform:rotate(-4deg);font-size:24px;margin-bottom:10px;}
+  .reveal{background:rgba(111,208,140,.1);border:1px solid var(--green);border-radius:8px;padding:16px 20px;margin-top:12px;animation:rise .45s both;}
+  .reveal .who{font-family:var(--display);font-size:32px;color:var(--green);margin:4px 0 6px;}
+  .opt{display:flex;gap:14px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 18px;margin:9px 0;font-size:20px;transition:all .3s;}
+  .opt.win{border-color:var(--green);background:rgba(111,208,140,.14);} .opt.lose{opacity:.4;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr;}}
+  .seq{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;}
+  .seq .badge{background:var(--green);color:#10200f;width:44px;height:44px;font-size:22px;}
+  .seq .ar{color:var(--dim);font-size:22px;}
+  .question{font-family:var(--display);font-size:28px;line-height:1.3;margin:6px 0 10px;}
+  .tip{margin-top:14px;font-size:14px;color:var(--dim);} .tip summary{cursor:pointer;font-family:var(--mono);font-size:12.5px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;}
+  .tip p{margin:8px 0 0;line-height:1.5;}
+  .chart{display:grid;grid-template-columns:3fr 2fr;gap:14px;}
+  @media(max-width:720px){.chart{grid-template-columns:1fr;}}
+  .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px;}
+  .mgrid div b{display:block;font-size:20px;} .mgrid div span,.grow span{font-family:var(--mono);font-size:12px;color:var(--green);letter-spacing:.1em;}
+  .grow{display:flex;gap:16px;align-items:baseline;margin:7px 0;} .grow span{width:56px;flex:none;font-size:14px;} .grow b{font-size:20px;}
+  input.txt,select{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:6px;font-size:16px;font-family:inherit;}
+  input.txt:focus,select:focus{border-color:var(--gold);outline:none;}
+  .elf{font-family:var(--display);font-size:38px;color:var(--gold);margin:10px 0 0;min-height:48px;text-shadow:0 0 16px rgba(242,193,78,.4);}
+  .plan{list-style:none;padding:0;margin:8px 0 0;}
+  .plan li{display:flex;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:19px;}
+  .plan li:last-child{border:none;} .plan .t{font-family:var(--mono);color:var(--gold);width:90px;flex:none;font-size:15px;}
+  kbd{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 7px;font-size:13px;color:var(--text);}
+  #cd{position:fixed;inset:0;z-index:50;background:rgba(8,16,11,.93);display:none;align-items:center;justify-content:center;flex-direction:column;}
+  #cd.on{display:flex;} #cd .num{font-family:var(--display);font-weight:900;font-size:min(46vw,520px);line-height:1;color:var(--gold);text-shadow:0 0 50px rgba(242,193,78,.6);animation:pop .9s both;}
+  #cd .num.go{color:var(--green);font-size:min(22vw,260px);} #cd .hint{color:var(--dim);font-family:var(--mono);margin-top:12px;}
+  @keyframes pop{0%{transform:scale(.4);opacity:0;}30%{transform:scale(1.08);opacity:1;}100%{transform:scale(1);opacity:1;}}
+  .foot{color:var(--dim);font-size:13px;text-align:center;margin-top:20px;position:relative;z-index:2;}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Coffee Connect - Christmas and New Year Edition</h1>
+  <div class="tabs" role="tablist" id="tabs"><a class="tab" id="backTab" href="index.html#host" style="text-decoration:none">&larr; Back to game</a>
+    <button class="tab active" data-t="warm">&#127877; Warm-up</button>
+    <button class="tab" data-t="who">&#128373;&#65039; Whodunit</button>
+    <button class="tab" data-t="ord">&#128256; Put It in Order</button>
+    <button class="tab" data-t="quiz">&#127757; Around the World</button>
+    <a class="tab" id="winTab" href="index.html?board#host" style="text-decoration:none">&#127942; Reveal Winners</a>
+  </div>
+
+  <div class="panel active" id="p-warm">
+    <div class="card">
+      <p class="lbl">Warm-up &middot; 3 minutes</p>
+      <h2>What&#8217;s your elf name?</h2>
+      <p class="dim">Find your birth month for your first name, then the first letter of your first name for your last name. Type it in the chat, but don&#8217;t send yet. Send together on &ldquo;3, 2, 1&rdquo;.</p>
+      <div class="chart" style="margin-top:14px">
+        <div class="sus"><p class="lbl">1 &middot; Your birth month</p><div class="mgrid" id="mgrid"></div></div>
+        <div class="sus"><p class="lbl">2 &middot; First letter of your first name</p><div id="ggrid"></div></div>
+      </div>
+      <p class="dim" style="margin-top:12px">Born in September, name starts with M? You are <b style="color:var(--gold)">Mistletoe Jollyboots</b>.</p>
+      <div class="bar">
+        <select id="wm" aria-label="Birth month"></select>
+        <input class="txt" id="wn" placeholder="First name (try it)" maxlength="30" style="width:220px">
+      </div>
+      <div class="elf" id="elf"></div>
+    </div>
+    <div class="bar"><button class="btn" data-go="who">Next: Whodunit &rarr;</button></div>
+  </div>
+
+  <div class="panel" id="p-who"></div>
+  <div class="panel" id="p-ord"></div>
+  <div class="panel" id="p-quiz"></div>
+</div>
+<script>
+var D={"cases": [{"id": 1, "emoji": "\ud83c\udf85", "title": "Who Stole the Boss\u2019s Santa Hat?", "scene": "It\u2019s 10:00 AM. Boss Bob wears his Santa hat every Christmas, with great pride. Today it has vanished from his desk. Only one tiny white pompom is left behind.", "sus": [["Mike the Prankster", "Once hid the stapler inside a jelly. Calls it \u201cart\u201d."], ["Rita from HR", "Says hats are \u201cnot policy compliant\u201d. Is on leave today."], ["Oscar from IT", "Wears a hat, a hoodie and headphones. All at once."], ["Sam the Intern", "Has been standing next to Boss Bob all morning, asking about lunch."]], "clues": ["Rita is on leave today. She is at home, probably still telling her cat that hats are not policy compliant.", "Oscar already has a hat, a hoodie and headphones on his head. There is no room for one more.", "Sam has been standing next to Boss Bob since 9 AM, asking when he can take his lunch break. Boss Bob has not let him out of his sight."], "ans": 0, "conf": "Mike confessed: \u201cI put it on the Christmas tree, as the star. It looks fantastic.\u201d Boss Bob has decided to call it a promotion for the hat.", "tip": "Out: Rita (on leave), Oscar (no room on his head), Sam (with the boss all morning)."}, {"id": 2, "emoji": "\ud83e\udeb4", "title": "Who Killed Gerald the Plant?", "scene": "It\u2019s Monday, 9:00 AM. Gerald, the office plant, has been found dead on the windowsill. He was last seen \u201cthriving\u201d in October. The tag on his pot says: \u201cWATER ME.\u201d Nobody did.", "sus": [["Dave from Facilities", "Waters every plant on the floor, daily. Talks to them."], ["Tom the Manager", "Named Gerald. Says \u201che\u2019s fine\u201d every Monday without looking."], ["Sandra from Sales", "Always on the road. Has 14 plants at home and zero here."], ["Jess the Intern", "Joined last week. Thought Gerald was a decoration."]], "clues": ["Gerald\u2019s soil is bone dry. Meanwhile the plant right next to him is thriving, thanks to Dave\u2019s daily watering round.", "Sandra has been at client sites for three weeks. Gerald, sadly, never travelled.", "Jess joined last week. When she arrived, Gerald was already dead. \u201cHe was like that when I got here.\u201d"], "ans": 1, "conf": "Tom confessed: \u201cI named him. I thought naming him was the hard part.\u201d He has called a memorial meeting for 3 PM. Attendance is mandatory.", "tip": "Out: Dave (waters daily), Sandra (travelling), Jess (arrived too late)."}, {"id": 3, "emoji": "\ud83d\udcf6", "title": "Who Unplugged the Wi-Fi?", "scene": "It\u2019s 3:00 PM. The Wi-Fi has died. Fifty people are staring at a spinning wheel. The router is unplugged, and in its place sits a phone charger. A very desperate phone charger.", "sus": [["Ben from IT", "Loves the router. Has named it Wendy."], ["Olivia the Overachiever", "Has 14 tabs open and a deadline in 5 minutes."], ["Nora from Accounts", "Still uses a calculator and a paper diary."], ["Charlie the 1%", "His phone battery has been at 1% since 2019."]], "clues": ["Ben was on the phone with the Wi-Fi company, begging them to help. He would never, ever unplug Wendy.", "Olivia needs the Wi-Fi to finish her work in 5 minutes. She is crying at her screen.", "Nora didn\u2019t even notice the Wi-Fi was gone. She was happily using her calculator."], "ans": 3, "conf": "Charlie confessed: \u201cMy phone was at 1%! It was the Wi-Fi or my phone. I chose my phone.\u201d His phone is now at 3%.", "tip": "Out: Ben (on the phone with the Wi-Fi company), Olivia (needs the Wi-Fi), Nora (doesn\u2019t need it)."}, {"id": 4, "emoji": "\ud83c\udf5b", "title": "The Biryani Burglary", "scene": "It\u2019s 12:30 PM at the office fridge. Priya\u2019s box of chicken biryani has disappeared. The label is still there: \u201cPRIYA. DO NOT TOUCH. I MEAN IT.\u201d One single, very guilty spoon is left behind.", "sus": [["Vikram the Vegetarian", "Has not eaten meat since 2009. Gives speeches about it."], ["Tara the Dieter", "Cutting out rice. Has told everyone. Twice."], ["Raj the Hungry", "Skipped breakfast. Seen near the fridge doing \u201ccasual walking\u201d."], ["Zoya the Packer", "Brings her own tiffin every day. Judges yours."]], "clues": ["The box held chicken biryani, and the thief ate every bit. Vikram stood in the corner at the very thought.", "At 12:30 Tara was on camera eating a salad, in front of twenty witnesses, looking visibly sad.", "Zoya finished her own tiffin at 12:20 and spent the rest of lunch on a client call."], "ans": 2, "conf": "Raj left a note in the empty box: \u201cBorrowed. Will replace with chocolate.\u201d He has not replaced it. He is still hungry.", "tip": "Out: Vikram (vegetarian), Tara (salad on camera), Zoya (tiffin and a call). Final case, build the energy!"}], "order": [{"t": "A Secret Santa, from start to finish", "items": ["Wrap it in last week\u2019s newspaper", "Everyone agrees on a \u20b9500 budget", "Promise to start early next year", "Six people open six identical mugs", "Panic-buy a mug at 11 PM"], "o": [1, 4, 0, 3, 2], "q": "The mug always wins."}, {"t": "Making instant noodles at 2 AM", "items": ["Burn your tongue on the first bite", "Boil the water", "Say \u201cjust a small snack\u201d", "Stare at the pot for exactly 2 minutes", "Add the noodles"], "o": [2, 1, 4, 3, 0], "q": "Every night. Every time."}, {"t": "A Monday morning, 8:30 AM", "items": ["Press snooze: \u201cjust five more minutes\u201d", "The alarm rings", "Join the call in pyjamas, camera showing only the top half", "Wake up in panic: \u201cWhy is it 8:55?!\u201d", "Press snooze again"], "o": [1, 0, 4, 3, 2], "q": "Only the top half is dressed."}, {"t": "A New Year\u2019s resolution", "items": ["Take a \u201crest day\u201d on Day 3", "Announce \u201cThis year I will get fit!\u201d", "Use the gym bag for dirty laundry by March", "Go to the gym on Day 1 and post a photo", "Buy new shoes, a bag and a 12-month membership"], "o": [1, 4, 3, 0, 2], "q": "Same resolution next January."}], "quiz": [{"e": "\ud83c\udf57", "p": "Japan", "q": "What is a very popular Christmas meal in Japan?", "o": ["A bucket of KFC fried chicken", "Sushi from the corner shop", "Pizza with pineapple", "Pumpkin curry"], "a": 0, "f": "KFC\u2019s Christmas buckets are a real holiday tradition in Japan."}, {"e": "\ud83d\udcfa", "p": "Sweden", "q": "In Sweden, what do many families gather to watch at 3 PM on Christmas Eve?", "o": ["A cricket match", "Donald Duck cartoons", "A fireworks show", "A snow-sculpting contest"], "a": 1, "f": "The Donald Duck Christmas special has been a Swedish Christmas Eve tradition since 1959."}, {"e": "\ud83e\uddf9", "p": "Norway", "q": "In Norway, what do families hide on Christmas Eve so that witches can\u2019t steal it?", "o": ["Their socks", "Their TV remotes", "Their brooms", "Their shoes"], "a": 2, "f": "Brooms and mops go into hiding, so no witch can fly off on them."}, {"e": "\ud83e\udd65", "p": "Goa, India", "q": "Which layered coconut-milk dessert is a Goan Christmas favourite?", "o": ["Rasmalai", "Jalebi", "Kheer", "Bebinca"], "a": 3, "f": "Bebinca is a rich layer cake made of coconut milk pancakes."}, {"e": "\ud83c\udf7d\ufe0f", "p": "Denmark", "q": "What do people in Denmark do to their friends\u2019 front doors on New Year\u2019s Eve?", "o": ["Hang socks on them", "Paint them red", "Swap the shoes outside them", "Smash old plates against them"], "a": 3, "f": "A pile of broken china on your doorstep means you are loved."}, {"e": "\ud83d\udd25", "p": "Ecuador", "q": "In Ecuador, what do families burn at midnight on New Year\u2019s Eve to say goodbye to the old year?", "o": ["Dummies of famous people", "Old calendars", "Their Christmas trees", "Their old shoes"], "a": 0, "f": "Papier-m\u00e2ch\u00e9 dummies of politicians, celebrities and cartoon characters go up in flames at midnight."}], "months": [["JAN", "Twinkle"], ["FEB", "Jingle"], ["MAR", "Sparkle"], ["APR", "Snowball"], ["MAY", "Peppermint"], ["JUN", "Tinsel"], ["JUL", "Cocoa"], ["AUG", "Gingersnap"], ["SEP", "Mistletoe"], ["OCT", "Nutmeg"], ["NOV", "Frosty"], ["DEC", "Bells"]], "groups": [["A-D", "McSleighbells"], ["E-H", "Candycane"], ["I-L", "Pinecone"], ["M-P", "Jollyboots"], ["Q-T", "Snowpants"], ["U-Z", "Fuzzysocks"]]};
+(function(){
+var $=function(s){return document.querySelector(s);};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+var L='ABCDE';
+/* tabs */
+var cur='warm';
+function go(t){cur=t;[].forEach.call(document.querySelectorAll('.tab[data-t]'),function(b){b.classList.toggle('active',b.getAttribute('data-t')===t);});
+  [].forEach.call(document.querySelectorAll('.panel'),function(p){p.classList.toggle('active',p.id==='p-'+t);});window.scrollTo(0,0);}
+[].forEach.call(document.querySelectorAll('.tab[data-t]'),function(b){b.onclick=function(){b.blur();go(b.getAttribute('data-t'));};});
+[].forEach.call(document.querySelectorAll('[data-go]'),function(b){b.onclick=function(){b.blur();go(b.getAttribute('data-go'));};});
+/* warm-up */
+var mg=$('#mgrid');D.months.forEach(function(m){var d=el('div');d.appendChild(el('span','',m[0]));d.appendChild(el('b','',m[1]));mg.appendChild(d);});
+var gg=$('#ggrid');D.groups.forEach(function(g){var d=el('div','grow');d.appendChild(el('span','',g[0]));d.appendChild(el('b','',g[1]));gg.appendChild(d);});
+var wm=$('#wm');D.months.forEach(function(m,i){var o=el('option','',m[0]);o.value=i;wm.appendChild(o);});
+function elf(){var n=($('#wn').value||'').trim();if(!n){$('#elf').textContent='';return;}var c=n.charAt(0).toUpperCase(),idx=0;
+  if(c>='E'&&c<='H')idx=1;else if(c>='I'&&c<='L')idx=2;else if(c>='M'&&c<='P')idx=3;else if(c>='Q'&&c<='T')idx=4;else if(c>='U'&&c<='Z')idx=5;
+  $('#elf').textContent=D.months[wm.value][1]+' '+D.groups[idx][1];}
+$('#wn').oninput=elf;wm.onchange=elf;
+/* generic game helpers */
+var ST={who:{r:0,s:0},ord:{r:0,s:0},quiz:{r:0,s:0}};
+var DONE={who:{},ord:{},quiz:{}};
+function chips(game,n,render){var w=el('div','chips');w.appendChild(el('span','lbl','Round'));
+  for(var i=0;i<n;i++)(function(i){var b=el('button','chip'+(ST[game].r===i?' cur':(DONE[game][i]?' done':'')),String(i+1));b.onclick=function(){ST[game].r=i;ST[game].s=0;render();};w.appendChild(b);})(i);return w;}
+function tip(txt){var d=el('details','tip');d.appendChild(el('summary','','Host tip'));d.appendChild(el('p','',txt));return d;}
+function nextTab(){return {who:'ord',ord:'quiz',quiz:'warm'};}
+/* Whodunit */
+function renderWho(){
+  var P=$('#p-who');P.innerHTML='';var S=ST.who,c=D.cases[S.r],s=S.s;
+  var intro=el('div','card');intro.appendChild(el('p','lbl','Game 1 \u00b7 4 cases'));
+  intro.appendChild(el('p','dim','Meet the four suspects and read the three clues. Then everyone types A, B, C or D for who did it and sends on the count. One point for every case you crack.'));P.appendChild(intro);
+  P.appendChild(chips('who',4,renderWho));
+  var card=el('div','card');card.appendChild(el('p','lbl','Case '+(S.r+1)+' of 4'));card.appendChild(el('h3','',c.emoji+' '+c.title));card.appendChild(el('p','dim',c.scene));
+  var g=el('div','grid2');c.sus.forEach(function(x,i){var d=el('div','opt'+(s===2?(i===c.ans?' win':' lose'):''));d.appendChild(el('span','badge',L[i]));var w=el('div');w.appendChild(el('b','',x[0]));w.appendChild(el('div','dim',x[1]));d.appendChild(w);g.appendChild(d);});card.appendChild(g);
+  if(s>=1){var cl=el('div','reveal');cl.appendChild(el('p','lbl','The clues'));c.clues.forEach(function(t,i){cl.appendChild(el('p','',(i+1)+'. '+t));});card.appendChild(cl);}
+  if(s===2){var r=el('div','reveal');r.appendChild(el('p','lbl','Case closed: '+L[c.ans]+' \u00b7 '+c.sus[c.ans][0]));r.appendChild(el('p','',c.conf));card.appendChild(r);}
+  var bar=el('div','bar');var main=el('button','btn big',s===0?'Show the clues':(s===1?'Reveal the culprit':(S.r<3?'Next case \u2192':'Done \u2192 next game')));main.id='main';main.onclick=function(){advance('who');};bar.appendChild(main);
+  if(s>0){var bk=el('button','btn ghost','\u2190 Back');bk.onclick=function(){ST.who.s--;renderWho();};bar.appendChild(bk);}
+  card.appendChild(bar);
+  P.appendChild(card);}
+/* Put It in Order */
+function renderOrd(){
+  var P=$('#p-ord');P.innerHTML='';var S=ST.ord,c=D.order[S.r],s=S.s;
+  var intro=el('div','card');intro.appendChild(el('p','lbl','Game 2 \u00b7 4 rounds'));
+  intro.appendChild(el('p','dim','Five office moments appear in a mixed-up order, labelled A to E. Type the right order as five letters, like CABED, and send on the count. Exactly right scores one point.'));P.appendChild(intro);
+  P.appendChild(chips('ord',4,renderOrd));
+  var card=el('div','card');card.appendChild(el('p','lbl','Round '+(S.r+1)+' of 4'));card.appendChild(el('h3','',c.t));
+  c.items.forEach(function(t,i){card.appendChild((function(){var d=el('div','opt');d.appendChild(el('span','badge',L[i]));d.appendChild(el('span','',t));return d;})());});
+  if(s===1){var q=el('div','reveal');q.appendChild(el('p','lbl','The real order'));var sq=el('div','seq');c.o.forEach(function(o,j){sq.appendChild(el('span','badge',L[o]));if(j<4)sq.appendChild(el('span','ar','\u2192'));});q.appendChild(sq);
+    q.appendChild(el('p','dim',c.o.map(function(o){return L[o];}).join('')+' \u00b7 '+c.q));card.appendChild(q);}
+  var bar=el('div','bar');var main=el('button','btn big',s===0?'Reveal the order':(S.r<3?'Next round \u2192':'Done \u2192 next game'));main.id='main';main.onclick=function(){advance('ord');};bar.appendChild(main);
+  if(s>0){var bk=el('button','btn ghost','\u2190 Back');bk.onclick=function(){ST.ord.s--;renderOrd();};bar.appendChild(bk);}
+  card.appendChild(bar);
+  P.appendChild(card);}
+/* Quiz */
+function renderQuiz(){
+  var P=$('#p-quiz');P.innerHTML='';var S=ST.quiz,c=D.quiz[S.r],s=S.s;
+  var intro=el('div','card');intro.appendChild(el('p','lbl','Game 3 \u00b7 6 questions'));
+  intro.appendChild(el('p','dim','Christmas and New Year customs around the world. Type A, B, C or D in the chat and send on the count. One point for each right answer.'));P.appendChild(intro);
+  P.appendChild(chips('quiz',6,renderQuiz));
+  var card=el('div','card');card.appendChild(el('p','lbl','Question '+(S.r+1)+' of 6 \u00b7 '+c.e+' '+c.p));card.appendChild(el('div','question',c.q));
+  var g=el('div','grid2');c.o.forEach(function(t,i){var d=el('div','opt'+(s===1?(i===c.a?' win':' lose'):''));d.appendChild(el('span','badge',L[i]));d.appendChild(el('span','',t));g.appendChild(d);});card.appendChild(g);
+  if(s===1){var r=el('div','reveal');r.appendChild(el('p','lbl','Answer '+L[c.a]));r.appendChild(el('p','',c.f));card.appendChild(r);}
+  var bar=el('div','bar');var main=el('button','btn big',s===0?'Reveal the answer':(S.r<5?'Next question \u2192':'Reveal the winners \u2192'));main.id='main';main.onclick=function(){advance('quiz');};bar.appendChild(main);
+  if(s>0){var bk=el('button','btn ghost','\u2190 Back');bk.onclick=function(){ST.quiz.s--;renderQuiz();};bar.appendChild(bk);}
+  card.appendChild(bar);
+  P.appendChild(card);}
+var R={who:renderWho,ord:renderOrd,quiz:renderQuiz};var LAST={who:2,ord:1,quiz:1};var NR={who:4,ord:4,quiz:6};
+function advance(g){var S=ST[g];if(S.s<LAST[g]){S.s++;R[g]();return;}
+  DONE[g][S.r]=true;if(S.r<NR[g]-1){S.r++;S.s=0;R[g]();window.scrollTo(0,0);}else{if(g==='quiz'){location.href='index.html?board#host';}else{go(nextTab()[g]);}}}
+function prevRound(g){if(ST[g].r>0){ST[g].r--;ST[g].s=0;R[g]();}}
+function nextRound(g){if(ST[g].r<NR[g]-1){ST[g].r++;ST[g].s=0;R[g]();}}
+document.addEventListener('keydown',function(e){
+  if(e.metaKey||e.ctrlKey||e.altKey)return;var tag=(e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='select'||tag==='textarea')return;
+  var k=e.key,g=cur;
+  if(!R[g])return;
+  if(k===' '||k==='Enter'){if(tag==='button')return;e.preventDefault();advance(g);}
+  else if(k==='ArrowRight'){nextRound(g);} else if(k==='ArrowLeft'){prevRound(g);}
+  else if(k>='1'&&parseInt(k,10)<=NR[g]){ST[g].r=parseInt(k,10)-1;ST[g].s=0;R[g]();}
+});
+renderWho();renderOrd();renderQuiz();
+})();
+</script>
+</body>
+</html>
